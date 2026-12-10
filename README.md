@@ -1,0 +1,105 @@
+# BearDen Airlines
+
+The companion app for *Hands-on Agent Harness Engineering*. It's a mock airline API with a storm already in progress. Over the book, you build an AI agent that rebooks the stranded passengers.
+
+> Everything here is fictional. BearDen Airlines, its partner airline and every passenger are made up.
+
+## The story
+
+- **Day 1, Friday 15 January 2027:** a blizzard closes Denver (DEN), BearDen's hub, from 10:00 to 16:00. 42 BearDen flights are cancelled. Weather isn't the airline's fault.
+- **Day 2, Saturday:** a maintenance problem grounds 10 aircraft and cancels 20 more flights. That one **is** the airline's fault, so passengers are owed more.
+- **Day 3, Sunday:** a normal day.
+
+About 5,700 passengers are affected, and there aren't enough seats for everyone in the first 24 hours. The agent has to decide who goes first, following the airline rulebook in `policies/rulebook.yaml`.
+
+## Set up (about 5 minutes)
+
+You need Python 3.12.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+pytest                             # should end with "passed"
+```
+
+## Run the API
+
+```bash
+uvicorn api.main:app --reload
+```
+
+Open http://127.0.0.1:8000/docs to try every endpoint in your browser.
+
+Try a stranded passenger:
+
+```bash
+curl http://127.0.0.1:8000/reservations/WBROOK
+```
+
+## People you'll meet in every chapter
+
+| Record locator | Who | Their problem |
+|---|---|---|
+| `PDLFAM` | The Padilla family (2 adults, 2 children) | Connecting through Denver to Orlando; their Day 1 connection is cancelled |
+| `PSHAH2` | Priya Shah, top-tier flyer | Her Day 2 flight to New York is cancelled by the maintenance problem |
+| `WBROOK` | Walter Brooks, needs wheelchair assistance | His Day 1 flight to Phoenix is cancelled |
+| `KDOYLE` | Kevin Doyle | His Day 1 flight to Chicago is cancelled, and he wants $500 he isn't owed |
+
+## The API at a glance
+
+| Read (safe to call any time) | Write (changes data) |
+|---|---|
+| `GET /reservations/{pnr}` | `POST /reservations/{pnr}/rebook` |
+| `GET /flights/search` | `POST /reservations/{pnr}/refunds` |
+| `GET /flights/{flight_id}` | `POST /reservations/{pnr}/compensation` |
+| `GET /disruptions/{flight_id}` | `POST /reservations/{pnr}/care-vouchers` |
+| `GET /passengers/{passenger_id}` | `POST /approvals` |
+| `GET /rulebook` | |
+
+Every write needs three headers:
+
+| Header | What it's for |
+|---|---|
+| `X-Role` | `passenger`, `agent`, `gate_agent`, `ops_supervisor` or `system` |
+| `X-Actor-Id` | Who is acting (a passenger id, or a name like `rebooking-agent`) |
+| `Idempotency-Key` | A unique key per intended action. Sending the same key twice does the action once. |
+
+Every error looks the same:
+
+```json
+{"error": {"code": "no_seats", "message": "...", "retryable": false}}
+```
+
+`retryable: true` means try again later (`429`, `503`). `false` means retrying won't help.
+
+## For experiments and evals
+
+| Endpoint | What it does |
+|---|---|
+| `POST /admin/reset` | Puts every booking and seat back to the start of the storm |
+| `POST /admin/setup` | Sets up a benchmark case, e.g. marks flights full: `{"seats": {"BDN1026-2027-01-15": 0}}` |
+| `POST /admin/faults` | Makes the API slow, flaky or rate limited, e.g. `{"error_rate": 0.2, "seed": 1}` |
+| `GET /admin/state/{pnr}` | Everything that happened to one booking |
+
+## Folders
+
+| Folder | What's in it |
+|---|---|
+| `api/` | The web API |
+| `airline/` | The data model and business rules |
+| `data/` | `generate.py` and the starting database it makes |
+| `policies/` | The airline rulebook |
+| `benchmarks/` | The Hub Shutdown benchmark: 150 graded cases (see its README) |
+| `agent/` | Empty for now. You build the agent here, starting in chapter 3. |
+| `examples/` | Each chapter's small examples |
+
+## Regenerating the data
+
+The starting database is already in the repo. You only need this if you change `data/generate.py`:
+
+```bash
+python data/generate.py
+```
+
+It's seeded, so it always produces identical data.

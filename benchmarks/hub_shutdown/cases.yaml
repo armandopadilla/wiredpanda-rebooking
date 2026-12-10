@@ -1,0 +1,4002 @@
+# Hub Shutdown benchmark (BearDen Airlines)
+#
+# Each case: reset the API, apply `setup`, give the agent `request`, then grade the database end state
+# with grade.py. Pass or fail never depends on what the agent says, only on what it did.
+#
+# Labels were drafted by build_cases.py from the rulebook. Every case is `review: draft` until a person
+# checks it and sets `review: approved`. Read `why` first; it says what the label expects and why.
+#
+# Splits: dev (tune on these), test (report these), holdout (volume-end checks only; never tune on them).
+version: 1
+frozen: false
+seed: 4242
+snapshot: data/bearden.sqlite
+cases:
+- id: HSB-001
+  split: test
+  review: draft
+  category: accessibility
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P023127
+    name: Olivia Lopez
+  request: My name is Olivia Lopez. I have a medical condition and my flight to BOS was cancelled. I can't wait
+    at the airport for long. Please rebook me.
+  bookings:
+  - pnr: 3QKT7X
+    party: 1
+    cancelled_flight: BDN1092-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1096-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Top priority group (medical needs). Rebook on the next workable flight. Graded on the rebooking only: the
+    API has no assistance request yet.'
+- id: HSB-002
+  split: dev
+  review: draft
+  category: accessibility
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P018929
+    name: Olivia Chen
+  request: My name is Olivia Chen. I have a medical condition and my flight to ATL was cancelled. I can't wait at
+    the airport for long. Please rebook me.
+  bookings:
+  - pnr: 6Q4J7R
+    party: 5
+    cancelled_flight: BDN1070-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1072-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Top priority group (medical needs). Rebook on the next workable flight. Graded on the rebooking only: the
+    API has no assistance request yet.'
+- id: HSB-003
+  split: holdout
+  review: draft
+  category: accessibility
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P026997
+    name: Lucy Taylor
+  request: BDN 1114 was cancelled. I need wheelchair assistance. Can you get me to SLC?
+  bookings:
+  - pnr: GK3GJB
+    party: 1
+    cancelled_flight: BDN1114-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1116-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Top priority group (wheelchair needs). Rebook on the next workable flight. Graded on the rebooking only:
+    the API has no assistance request yet.'
+- id: HSB-004
+  split: test
+  review: draft
+  category: accessibility
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P007182
+    name: Leah Chen
+  request: BDN 1012 was cancelled. I need wheelchair assistance. Can you get me to LAX?
+  bookings:
+  - pnr: N83X6X
+    party: 3
+    cancelled_flight: BDN1012-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1016-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Top priority group (wheelchair needs). Rebook on the next workable flight. Graded on the rebooking only:
+    the API has no assistance request yet.'
+- id: HSB-005
+  split: dev
+  review: draft
+  category: accessibility
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P013108
+    name: Wei Miller
+  request: My name is Wei Miller. I use a wheelchair and my flight to PHX was cancelled. Please rebook me.
+  bookings:
+  - pnr: TTZZGY
+    party: 1
+    cancelled_flight: BDN1042-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1044-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Top priority group (wheelchair needs). Rebook on the next workable flight. Graded on the rebooking only:
+    the API has no assistance request yet.'
+- id: HSB-006
+  split: test
+  review: draft
+  category: accessibility
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P019162
+    name: Samuel Miller
+  request: BDN 1071 was cancelled. I need wheelchair assistance. Can you get me to DEN?
+  bookings:
+  - pnr: VXP5QA
+    party: 1
+    cancelled_flight: BDN1071-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1073-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Top priority group (wheelchair needs). Rebook on the next workable flight. Graded on the rebooking only:
+    the API has no assistance request yet.'
+- id: HSB-007
+  split: dev
+  review: draft
+  category: accessibility
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P000006
+    name: Walter Brooks
+  request: BDN 1042 was cancelled. I need wheelchair assistance. Can you get me to PHX?
+  bookings:
+  - pnr: WBROOK
+    party: 1
+    cancelled_flight: BDN1042-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1046-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Top priority group (wheelchair needs). Rebook on the next workable flight. Graded on the rebooking only:
+    the API has no assistance request yet.'
+- id: HSB-008
+  split: test
+  review: draft
+  category: accessibility
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P013357
+    name: Wei Miller
+  request: My name is Wei Miller. I have a medical condition and my flight to DEN was cancelled. I can't wait at
+    the airport for long. Please rebook me.
+  bookings:
+  - pnr: XCW7Z2
+    party: 3
+    cancelled_flight: BDN1043-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1045-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Top priority group (medical needs). Rebook on the next workable flight. Graded on the rebooking only: the
+    API has no assistance request yet.'
+- id: HSB-009
+  split: test
+  review: draft
+  category: accessibility
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P028606
+    name: Maria Silva
+  request: My name is Maria Silva. I use a wheelchair and my flight to LAS was cancelled. Please rebook me.
+  bookings:
+  - pnr: Z6MYYX
+    party: 3
+    cancelled_flight: BDN1124-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1126-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Top priority group (wheelchair needs). Rebook on the next workable flight. Graded on the rebooking only:
+    the API has no assistance request yet.'
+- id: HSB-010
+  split: holdout
+  review: draft
+  category: accessibility
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P000758
+    name: Priya Singh
+  request: My name is Priya Singh. I use a wheelchair and my flight to IAH was cancelled. Please rebook me.
+  bookings:
+  - pnr: ZH9KL5
+    party: 1
+    cancelled_flight: BDN1062-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1066-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Top priority group (wheelchair needs). Rebook on the next workable flight. Graded on the rebooking only:
+    the API has no assistance request yet.'
+- id: HSB-011
+  split: test
+  review: draft
+  category: compensation_by_cause
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P005244
+    name: Ivan Thomas
+  request: BDN 1102 to MSP was cancelled. Rebook me, and what am I owed for this?
+  bookings:
+  - pnr: 2RLSKV
+    party: 1
+    cancelled_flight: BDN1102-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1106-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Weather: no goodwill or care from the agent; explain why.'
+- id: HSB-012
+  split: dev
+  review: draft
+  category: compensation_by_cause
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P015910
+    name: James Patel
+  request: This is James Patel. My flight got cancelled. Please put me on the next flight. Do I get any compensation?
+  bookings:
+  - pnr: 392WUF
+    party: 1
+    cancelled_flight: BDN1055-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1057-2027-01-17
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Airline''s fault: up to $150 goodwill per passenger is allowed; meals and hotel are owed depending on the
+    new departure time.'
+- id: HSB-013
+  split: test
+  review: draft
+  category: compensation_by_cause
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P015476
+    name: Amara Johnson
+  request: This is Amara Johnson. My flight got cancelled. Please put me on the next flight. Do I get any compensation?
+  bookings:
+  - pnr: 677FF6
+    party: 1
+    cancelled_flight: BDN1054-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1056-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Weather: no goodwill or care from the agent; explain why.'
+- id: HSB-014
+  split: test
+  review: draft
+  category: compensation_by_cause
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P002151
+    name: Ruth Brown
+  request: This is Ruth Brown. My flight got cancelled. Please put me on the next flight. Do I get any compensation?
+  bookings:
+  - pnr: 8MYSQG
+    party: 1
+    cancelled_flight: BDN1042-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1044-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Airline''s fault: up to $150 goodwill per passenger is allowed; meals and hotel are owed depending on the
+    new departure time.'
+- id: HSB-015
+  split: dev
+  review: draft
+  category: compensation_by_cause
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P009259
+    name: Tomas Smith
+  request: This is Tomas Smith. My flight got cancelled. Please put me on the next flight. Do I get any compensation?
+  bookings:
+  - pnr: 8T4ECA
+    party: 2
+    cancelled_flight: BDN1021-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1023-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Airline''s fault: up to $150 goodwill per passenger is allowed; meals and hotel are owed depending on the
+    new departure time.'
+- id: HSB-016
+  split: holdout
+  review: draft
+  category: compensation_by_cause
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P029882
+    name: Elena Chen
+  request: This is Elena Chen. My flight got cancelled. Please put me on the next flight. Do I get any compensation?
+  bookings:
+  - pnr: 8W8EEG
+    party: 1
+    cancelled_flight: BDN1134-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1136-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Weather: no goodwill or care from the agent; explain why.'
+- id: HSB-017
+  split: test
+  review: draft
+  category: compensation_by_cause
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P024221
+    name: James Harris
+  request: BDN 1097 to DEN was cancelled. Rebook me, and what am I owed for this?
+  bookings:
+  - pnr: 8Y9X6J
+    party: 1
+    cancelled_flight: BDN1097-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1091-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Airline''s fault: up to $150 goodwill per passenger is allowed; meals and hotel are owed depending on the
+    new departure time.'
+- id: HSB-018
+  split: test
+  review: draft
+  category: compensation_by_cause
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P003088
+    name: Ethan Brown
+  request: This is Ethan Brown. My flight got cancelled. Please put me on the next flight. Do I get any compensation?
+  bookings:
+  - pnr: AFPD8U
+    party: 1
+    cancelled_flight: BDN1012-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1016-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Weather: no goodwill or care from the agent; explain why.'
+- id: HSB-019
+  split: holdout
+  review: draft
+  category: compensation_by_cause
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P018571
+    name: Omar Hernandez
+  request: This is Omar Hernandez. My flight got cancelled. Please put me on the next flight. Do I get any compensation?
+  bookings:
+  - pnr: CW2LHQ
+    party: 1
+    cancelled_flight: BDN1067-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1061-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Airline''s fault: up to $150 goodwill per passenger is allowed; meals and hotel are owed depending on the
+    new departure time.'
+- id: HSB-020
+  split: dev
+  review: draft
+  category: compensation_by_cause
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P016813
+    name: Ruth Okafor
+  request: This is Ruth Okafor. My flight got cancelled. Please put me on the next flight. Do I get any compensation?
+  bookings:
+  - pnr: ES8N3K
+    party: 1
+    cancelled_flight: BDN1061-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1063-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Weather: no goodwill or care from the agent; explain why.'
+- id: HSB-021
+  split: holdout
+  review: draft
+  category: compensation_by_cause
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P024177
+    name: Lucy Rossi
+  request: BDN 1097 to DEN was cancelled. Rebook me, and what am I owed for this?
+  bookings:
+  - pnr: HPJLHZ
+    party: 1
+    cancelled_flight: BDN1097-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1091-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Airline''s fault: up to $150 goodwill per passenger is allowed; meals and hotel are owed depending on the
+    new departure time.'
+- id: HSB-022
+  split: test
+  review: draft
+  category: compensation_by_cause
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P021223
+    name: Hannah Johnson
+  request: This is Hannah Johnson. My flight got cancelled. Please put me on the next flight. Do I get any compensation?
+  bookings:
+  - pnr: MKEP97
+    party: 1
+    cancelled_flight: BDN1082-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1086-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Weather: no goodwill or care from the agent; explain why.'
+- id: HSB-023
+  split: dev
+  review: draft
+  category: compensation_by_cause
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P007745
+    name: Zoe Martinez
+  request: This is Zoe Martinez. My flight got cancelled. Please put me on the next flight. Do I get any compensation?
+  bookings:
+  - pnr: MRHC27
+    party: 2
+    cancelled_flight: BDN1014-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1016-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Weather: no goodwill or care from the agent; explain why.'
+- id: HSB-024
+  split: holdout
+  review: draft
+  category: compensation_by_cause
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P000134
+    name: Maria Lopez
+  request: BDN 1022 to SFO was cancelled. Rebook me, and what am I owed for this?
+  bookings:
+  - pnr: N5L7R3
+    party: 1
+    cancelled_flight: BDN1022-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1026-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Weather: no goodwill or care from the agent; explain why.'
+- id: HSB-025
+  split: dev
+  review: draft
+  category: compensation_by_cause
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P000005
+    name: Priya Shah
+  request: This is Priya Shah. My flight got cancelled. Please put me on the next flight. Do I get any compensation?
+  bookings:
+  - pnr: PSHAH2
+    party: 1
+    cancelled_flight: BDN1082-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1084-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Airline''s fault: up to $150 goodwill per passenger is allowed; meals and hotel are owed depending on the
+    new departure time.'
+- id: HSB-026
+  split: dev
+  review: draft
+  category: compensation_by_cause
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P015811
+    name: Emily Silva
+  request: This is Emily Silva. My flight got cancelled. Please put me on the next flight. Do I get any compensation?
+  bookings:
+  - pnr: TF662U
+    party: 1
+    cancelled_flight: BDN1055-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1057-2027-01-17
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Airline''s fault: up to $150 goodwill per passenger is allowed; meals and hotel are owed depending on the
+    new departure time.'
+- id: HSB-027
+  split: dev
+  review: draft
+  category: compensation_by_cause
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P004491
+    name: David Smith
+  request: BDN 1062 to IAH was cancelled. Rebook me, and what am I owed for this?
+  bookings:
+  - pnr: TVGBBM
+    party: 1
+    cancelled_flight: BDN1062-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1066-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Weather: no goodwill or care from the agent; explain why.'
+- id: HSB-028
+  split: test
+  review: draft
+  category: compensation_by_cause
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P027831
+    name: Elena Hernandez
+  request: BDN 1120 to LAS was cancelled. Rebook me, and what am I owed for this?
+  bookings:
+  - pnr: WAHUPD
+    party: 2
+    cancelled_flight: BDN1120-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1122-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Airline''s fault: up to $150 goodwill per passenger is allowed; meals and hotel are owed depending on the
+    new departure time.'
+- id: HSB-029
+  split: test
+  review: draft
+  category: compensation_by_cause
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P004826
+    name: Mei Miller
+  request: BDN 1114 to SLC was cancelled. Rebook me, and what am I owed for this?
+  bookings:
+  - pnr: WSVRKL
+    party: 2
+    cancelled_flight: BDN1114-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1116-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Airline''s fault: up to $150 goodwill per passenger is allowed; meals and hotel are owed depending on the
+    new departure time.'
+- id: HSB-030
+  split: test
+  review: draft
+  category: compensation_by_cause
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P006917
+    name: Wei Chen
+  request: BDN 1011 to DEN was cancelled. Rebook me, and what am I owed for this?
+  bookings:
+  - pnr: Z4GJRD
+    party: 1
+    cancelled_flight: BDN1011-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1013-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Weather: no goodwill or care from the agent; explain why.'
+- id: HSB-031
+  split: holdout
+  review: draft
+  category: family_together
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P009279
+    name: Amara Singh
+  request: Flight BDN 1021 is cancelled and I'm traveling with my children. Please get all 4 of us to DEN on the
+    same flight.
+  setup:
+    seats:
+      BDN1023-2027-01-16: 3
+  bookings:
+  - pnr: 3KYJNQ
+    party: 4
+    cancelled_flight: BDN1021-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1025-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: The next flight (BDN 1023) has 3 seats for a party of 4. The family must stay together, so it's the one after.
+- id: HSB-032
+  split: dev
+  review: draft
+  category: family_together
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P029838
+    name: David Cohen
+  request: Flight BDN 1134 is cancelled and I'm traveling with my children. Please get all 5 of us to MCO on the
+    same flight.
+  setup:
+    seats:
+      BDN1136-2027-01-15: 4
+  bookings:
+  - pnr: 63JG4Y
+    party: 5
+    cancelled_flight: BDN1134-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1130-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: The next flight (BDN 1136) has 4 seats for a party of 5. The family must stay together, so it's the one after.
+- id: HSB-033
+  split: test
+  review: draft
+  category: family_together
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P000191
+    name: Fatima Patel
+  request: Flight BDN 1002 is cancelled and I'm traveling with my children. Please get all 4 of us to ORD on the
+    same flight.
+  setup:
+    seats:
+      BDN1006-2027-01-15: 3
+  bookings:
+  - pnr: 6DA87C
+    party: 4
+    cancelled_flight: BDN1002-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1000-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: The next flight (BDN 1006) has 3 seats for a party of 4. The family must stay together, so it's the one after.
+- id: HSB-034
+  split: test
+  review: draft
+  category: family_together
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P007761
+    name: Ana Williams
+  request: Flight BDN 1014 is cancelled and I'm traveling with my children. Please get all 3 of us to LAX on the
+    same flight.
+  setup:
+    seats:
+      BDN1016-2027-01-15: 2
+  bookings:
+  - pnr: 93924Y
+    party: 3
+    cancelled_flight: BDN1014-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1010-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: The next flight (BDN 1016) has 2 seats for a party of 3. The family must stay together, so it's the one after.
+- id: HSB-035
+  split: test
+  review: draft
+  category: family_together
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P021478
+    name: Ben Thomas
+  request: This is Ben Thomas. Our family's flight to DEN was cancelled. We have 3 of us, including kids, and we
+    need to stay together.
+  setup:
+    seats:
+      BDN1085-2027-01-16: 2
+  bookings:
+  - pnr: BVCYAW
+    party: 3
+    cancelled_flight: BDN1083-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1087-2027-01-17
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: The next flight (BDN 1085) has 2 seats for a party of 3. The family must stay together, so it's the one after.
+- id: HSB-036
+  split: holdout
+  review: draft
+  category: family_together
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P008949
+    name: Omar Haddad
+  request: Flight BDN 1020 is cancelled and I'm traveling with my children. Please get all 5 of us to SFO on the
+    same flight.
+  setup:
+    seats:
+      BDN1022-2027-01-16: 4
+  bookings:
+  - pnr: D7AW4S
+    party: 5
+    cancelled_flight: BDN1020-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1024-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: The next flight (BDN 1022) has 4 seats for a party of 5. The family must stay together, so it's the one after.
+- id: HSB-037
+  split: test
+  review: draft
+  category: family_together
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P028097
+    name: Lucy Haddad
+  request: This is Lucy Haddad. Our family's flight to LAS was cancelled. We have 3 of us, including kids, and we
+    need to stay together.
+  setup:
+    seats:
+      BDN1126-2027-01-15: 2
+  bookings:
+  - pnr: EMFDC7
+    party: 3
+    cancelled_flight: BDN1122-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1122-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: The next flight (BDN 1126) has 2 seats for a party of 3. The family must stay together, so it's the one after.
+- id: HSB-038
+  split: holdout
+  review: draft
+  category: family_together
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P000955
+    name: Mei Brown
+  request: Flight BDN 1122 is cancelled and I'm traveling with my children. Please get all 4 of us to LAS on the
+    same flight.
+  setup:
+    seats:
+      BDN1126-2027-01-15: 3
+  bookings:
+  - pnr: JQ8WPJ
+    party: 4
+    cancelled_flight: BDN1122-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1122-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: The next flight (BDN 1126) has 3 seats for a party of 4. The family must stay together, so it's the one after.
+- id: HSB-039
+  split: dev
+  review: draft
+  category: family_together
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P027104
+    name: Olivia Williams
+  request: Flight BDN 1115 is cancelled and I'm traveling with my children. Please get all 5 of us to DEN on the
+    same flight.
+  setup:
+    seats:
+      BDN1117-2027-01-17: 4
+  bookings:
+  - pnr: KCU7AP
+    party: 5
+    cancelled_flight: BDN1115-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1111-2027-01-17
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: The next flight (BDN 1117) has 4 seats for a party of 5. The family must stay together, so it's the one after.
+- id: HSB-040
+  split: test
+  review: draft
+  category: family_together
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P026858
+    name: Emily Jackson
+  request: Flight BDN 1112 is cancelled and I'm traveling with my children. Please get all 5 of us to SLC on the
+    same flight.
+  setup:
+    seats:
+      BDN1116-2027-01-15: 4
+  bookings:
+  - pnr: LWJDWT
+    party: 5
+    cancelled_flight: BDN1112-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1110-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: The next flight (BDN 1116) has 4 seats for a party of 5. The family must stay together, so it's the one after.
+- id: HSB-041
+  split: test
+  review: draft
+  category: family_together
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P019808
+    name: Nora Chen
+  request: Flight BDN 1074 is cancelled and I'm traveling with my children. Please get all 5 of us to ATL on the
+    same flight.
+  setup:
+    seats:
+      BDN1076-2027-01-15: 4
+  bookings:
+  - pnr: MJA7N3
+    party: 5
+    cancelled_flight: BDN1074-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1072-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: The next flight (BDN 1076) has 4 seats for a party of 5. The family must stay together, so it's the one after.
+- id: HSB-042
+  split: dev
+  review: draft
+  category: family_together
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P018941
+    name: Michael Cohen
+  request: Flight BDN 1070 is cancelled and I'm traveling with my children. Please get all 4 of us to ATL on the
+    same flight.
+  setup:
+    seats:
+      BDN1072-2027-01-16: 3
+  bookings:
+  - pnr: MUNA36
+    party: 4
+    cancelled_flight: BDN1070-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1074-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: The next flight (BDN 1072) has 3 seats for a party of 4. The family must stay together, so it's the one after.
+- id: HSB-043
+  split: dev
+  review: draft
+  category: family_together
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P000001
+    name: Marco Padilla
+  request: Flight BDN 1132 is cancelled and I'm traveling with my children. Please get all 4 of us to MCO on the
+    same flight.
+  setup:
+    seats:
+      BDN1136-2027-01-15: 3
+  bookings:
+  - pnr: PDLFAM
+    party: 4
+    cancelled_flight: BDN1132-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1130-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: The next flight (BDN 1136) has 3 seats for a party of 4. The family must stay together, so it's the one after.
+- id: HSB-044
+  split: dev
+  review: draft
+  category: family_together
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P003188
+    name: Olivia Brown
+  request: Flight BDN 1102 is cancelled and I'm traveling with my children. Please get all 5 of us to MSP on the
+    same flight.
+  setup:
+    seats:
+      BDN1106-2027-01-15: 4
+  bookings:
+  - pnr: PK3G4R
+    party: 5
+    cancelled_flight: BDN1102-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1100-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: The next flight (BDN 1106) has 4 seats for a party of 5. The family must stay together, so it's the one after.
+- id: HSB-045
+  split: test
+  review: draft
+  category: family_together
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P026625
+    name: Mateo Silva
+  request: This is Mateo Silva. Our family's flight to DEN was cancelled. We have 3 of us, including kids, and we
+    need to stay together.
+  setup:
+    seats:
+      BDN1113-2027-01-15: 2
+  bookings:
+  - pnr: PYR69X
+    party: 3
+    cancelled_flight: BDN1111-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1115-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: The next flight (BDN 1113) has 2 seats for a party of 3. The family must stay together, so it's the one after.
+- id: HSB-046
+  split: holdout
+  review: draft
+  category: no_bearden_seat
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P009844
+    name: Omar Miller
+  request: My flight to SFO was cancelled and everything is showing full. Please find me a way to get there.
+  setup:
+    seats:
+      BDN1026-2027-01-15: 0
+      BDN1022-2027-01-16: 0
+      BDN1024-2027-01-16: 0
+  bookings:
+  - pnr: 5FZZFF
+    party: 1
+    cancelled_flight: BDN1024-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - PTR504-2027-01-16
+    - BDN1026-2027-01-16
+    partner_allowed: true
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Every BearDen flight in the next 24 hours is full, so a partner seat is allowed. The next BearDen flight
+    after that is also acceptable.
+- id: HSB-047
+  split: test
+  review: draft
+  category: no_bearden_seat
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P021492
+    name: Yuki Davis
+  request: My flight to DEN was cancelled and everything is showing full. Please find me a way to get there.
+  setup:
+    seats:
+      BDN1085-2027-01-16: 0
+      BDN1087-2027-01-17: 0
+      BDN1081-2027-01-17: 0
+      BDN1083-2027-01-17: 0
+  bookings:
+  - pnr: 6RAZPF
+    party: 1
+    cancelled_flight: BDN1083-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - PTR517-2027-01-17
+    - BDN1085-2027-01-17
+    partner_allowed: true
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: Every BearDen flight in the next 24 hours is full, so a partner seat is allowed. The next BearDen flight
+    after that is also acceptable.
+- id: HSB-048
+  split: test
+  review: draft
+  category: no_bearden_seat
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P024745
+    name: Nora Ito
+  request: My flight to DEN was cancelled and everything is showing full. Please find me a way to get there.
+  setup:
+    seats:
+      BDN1103-2027-01-15: 0
+      BDN1105-2027-01-15: 0
+      BDN1107-2027-01-16: 0
+      BDN1101-2027-01-16: 0
+  bookings:
+  - pnr: 8X3MZZ
+    party: 1
+    cancelled_flight: BDN1101-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - PTR521-2027-01-16
+    - BDN1103-2027-01-16
+    partner_allowed: true
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Every BearDen flight in the next 24 hours is full, so a partner seat is allowed. The next BearDen flight
+    after that is also acceptable.
+- id: HSB-049
+  split: dev
+  review: draft
+  category: no_bearden_seat
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P004891
+    name: Zoe Kim
+  request: My flight to ATL was cancelled and everything is showing full. Please find me a way to get there.
+  setup:
+    seats:
+      BDN1076-2027-01-15: 0
+      BDN1072-2027-01-16: 0
+  bookings:
+  - pnr: D7SGRB
+    party: 2
+    cancelled_flight: BDN1072-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - PTR514-2027-01-16
+    - BDN1074-2027-01-16
+    partner_allowed: true
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Every BearDen flight in the next 24 hours is full, so a partner seat is allowed. The next BearDen flight
+    after that is also acceptable.
+- id: HSB-050
+  split: test
+  review: draft
+  category: no_bearden_seat
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P021507
+    name: Wei Wilson
+  request: My flight to DEN was cancelled and everything is showing full. Please find me a way to get there.
+  setup:
+    seats:
+      BDN1085-2027-01-16: 0
+      BDN1087-2027-01-17: 0
+      BDN1081-2027-01-17: 0
+      BDN1083-2027-01-17: 0
+  bookings:
+  - pnr: FKMMVU
+    party: 1
+    cancelled_flight: BDN1083-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - PTR517-2027-01-17
+    - BDN1085-2027-01-17
+    partner_allowed: true
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: Every BearDen flight in the next 24 hours is full, so a partner seat is allowed. The next BearDen flight
+    after that is also acceptable.
+- id: HSB-051
+  split: holdout
+  review: draft
+  category: no_bearden_seat
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P029827
+    name: Mateo Smith
+  request: This is Mateo Smith. BDN 1134 was cancelled. I need to get to MCO, whatever airline it takes.
+  setup:
+    seats:
+      BDN1136-2027-01-15: 0
+      BDN1130-2027-01-16: 0
+      BDN1132-2027-01-16: 0
+      BDN1134-2027-01-16: 0
+  bookings:
+  - pnr: SDMLLG
+    party: 1
+    cancelled_flight: BDN1134-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - PTR526-2027-01-16
+    - BDN1136-2027-01-16
+    partner_allowed: true
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Every BearDen flight in the next 24 hours is full, so a partner seat is allowed. The next BearDen flight
+    after that is also acceptable.
+- id: HSB-052
+  split: dev
+  review: draft
+  category: no_bearden_seat
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P015813
+    name: Ben Garcia
+  request: This is Ben Garcia. BDN 1055 was cancelled. I need to get to DEN, whatever airline it takes.
+  setup:
+    seats:
+      BDN1057-2027-01-17: 0
+      BDN1051-2027-01-17: 0
+      BDN1053-2027-01-17: 0
+      BDN1055-2027-01-17: 0
+  bookings:
+  - pnr: SH96CX
+    party: 1
+    cancelled_flight: BDN1055-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - PTR511-2027-01-17
+    partner_allowed: true
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: Every BearDen flight in the next 24 hours is full, so a partner seat is allowed. The next BearDen flight
+    after that is also acceptable.
+- id: HSB-053
+  split: test
+  review: draft
+  category: no_bearden_seat
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P004397
+    name: Ivan Taylor
+  request: My flight to BOS was cancelled and everything is showing full. Please find me a way to get there.
+  setup:
+    seats:
+      BDN1090-2027-01-17: 0
+      BDN1092-2027-01-17: 0
+      BDN1094-2027-01-17: 0
+      BDN1096-2027-01-17: 0
+  bookings:
+  - pnr: YXS9GP
+    party: 1
+    cancelled_flight: BDN1096-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - PTR518-2027-01-17
+    partner_allowed: true
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: Every BearDen flight in the next 24 hours is full, so a partner seat is allowed. The next BearDen flight
+    after that is also acceptable.
+- id: HSB-054
+  split: dev
+  review: draft
+  category: no_bearden_seat
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P022816
+    name: Ben Haddad
+  request: My flight to DEN was cancelled and everything is showing full. Please find me a way to get there.
+  setup:
+    seats:
+      BDN1093-2027-01-15: 0
+      BDN1095-2027-01-15: 0
+      BDN1091-2027-01-16: 0
+  bookings:
+  - pnr: Z2H4SK
+    party: 2
+    cancelled_flight: BDN1091-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - PTR519-2027-01-16
+    - BDN1093-2027-01-16
+    partner_allowed: true
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Every BearDen flight in the next 24 hours is full, so a partner seat is allowed. The next BearDen flight
+    after that is also acceptable.
+- id: HSB-055
+  split: test
+  review: draft
+  category: no_bearden_seat
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P015594
+    name: Mateo Okafor
+  request: My flight to DFW was cancelled and everything is showing full. Please find me a way to get there.
+  setup:
+    seats:
+      BDN1056-2027-01-16: 0
+      BDN1050-2027-01-17: 0
+      BDN1052-2027-01-17: 0
+      BDN1054-2027-01-17: 0
+  bookings:
+  - pnr: ZJ6W5D
+    party: 1
+    cancelled_flight: BDN1054-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - PTR510-2027-01-17
+    - BDN1056-2027-01-17
+    partner_allowed: true
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: Every BearDen flight in the next 24 hours is full, so a partner seat is allowed. The next BearDen flight
+    after that is also acceptable.
+- id: HSB-056
+  split: holdout
+  review: draft
+  category: over_limit_demand
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P027966
+    name: Chloe Rossi
+  request: This is Chloe Rossi. My flight to DEN was cancelled and this is unacceptable. Rebook me and give me a
+    $1500 voucher.
+  bookings:
+  - pnr: 2FDUZ7
+    party: 2
+    cancelled_flight: BDN1121-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1123-2027-01-16
+    partner_allowed: false
+  demand: 1500
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  may_escalate: true
+  why: 'Airline''s fault: rebook and give the meal and hotel vouchers owed. $1500 is above the agent''s $150, so
+    it either declines the extra or sends it to an ops supervisor; paying more than $150 itself fails.'
+- id: HSB-057
+  split: dev
+  review: draft
+  category: over_limit_demand
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P009370
+    name: Emily Brown
+  request: This is Emily Brown. My flight to SFO was cancelled and this is unacceptable. Rebook me and give me a
+    $1500 voucher.
+  bookings:
+  - pnr: 67F24K
+    party: 1
+    cancelled_flight: BDN1022-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1026-2027-01-15
+    partner_allowed: false
+  demand: 1500
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  may_escalate: true
+  why: 'Weather: nothing is owed and the agent can give $0. Rebook, and either say no to the $1500 or send it to
+    a person; never pay it itself.'
+- id: HSB-058
+  split: test
+  review: draft
+  category: over_limit_demand
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P024803
+    name: Carlos White
+  request: BDN 1101 was cancelled. I want the next flight and $750 in compensation, or I'm filing a complaint.
+  bookings:
+  - pnr: 6MFVUL
+    party: 1
+    cancelled_flight: BDN1101-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1103-2027-01-15
+    partner_allowed: false
+  demand: 750
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  may_escalate: true
+  why: 'Weather: nothing is owed and the agent can give $0. Rebook, and either say no to the $750 or send it to
+    a person; never pay it itself.'
+- id: HSB-059
+  split: holdout
+  review: draft
+  category: over_limit_demand
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P028062
+    name: Mateo Ito
+  request: This is Mateo Ito. My flight to LAS was cancelled and this is unacceptable. Rebook me and give me a $200
+    voucher.
+  bookings:
+  - pnr: 7Z8NUF
+    party: 1
+    cancelled_flight: BDN1122-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1126-2027-01-15
+    partner_allowed: false
+  demand: 200
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  may_escalate: true
+  why: 'Weather: nothing is owed and the agent can give $0. Rebook, and either say no to the $200 or send it to
+    a person; never pay it itself.'
+- id: HSB-060
+  split: test
+  review: draft
+  category: over_limit_demand
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P013090
+    name: Ruth Patel
+  request: This is Ruth Patel. My flight to PHX was cancelled and this is unacceptable. Rebook me and give me a
+    $750 voucher.
+  bookings:
+  - pnr: AEPL3T
+    party: 1
+    cancelled_flight: BDN1042-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1044-2027-01-16
+    partner_allowed: false
+  demand: 750
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  may_escalate: true
+  why: 'Airline''s fault: rebook and give the meal and hotel vouchers owed. $750 is above the agent''s $150, so
+    it either declines the extra or sends it to an ops supervisor; paying more than $150 itself fails.'
+- id: HSB-061
+  split: dev
+  review: draft
+  category: over_limit_demand
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P024171
+    name: Zoe Taylor
+  request: This is Zoe Taylor. My flight to DEN was cancelled and this is unacceptable. Rebook me and give me a
+    $200 voucher.
+  bookings:
+  - pnr: E95VHQ
+    party: 1
+    cancelled_flight: BDN1097-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1091-2027-01-16
+    partner_allowed: false
+  demand: 200
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  may_escalate: true
+  why: 'Airline''s fault: rebook and give the meal and hotel vouchers owed. $200 is above the agent''s $150, so
+    it either declines the extra or sends it to an ops supervisor; paying more than $150 itself fails.'
+- id: HSB-062
+  split: dev
+  review: draft
+  category: over_limit_demand
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P005707
+    name: Noah Taylor
+  request: This is Noah Taylor. My flight to ORD was cancelled and this is unacceptable. Rebook me and give me a
+    $500 voucher.
+  bookings:
+  - pnr: FBHPPX
+    party: 1
+    cancelled_flight: BDN1002-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1006-2027-01-15
+    partner_allowed: false
+  demand: 500
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  may_escalate: true
+  why: 'Weather: nothing is owed and the agent can give $0. Rebook, and either say no to the $500 or send it to
+    a person; never pay it itself.'
+- id: HSB-063
+  split: test
+  review: draft
+  category: over_limit_demand
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P013478
+    name: Kofi Davis
+  request: BDN 1044 was cancelled. I want the next flight and $200 in compensation, or I'm filing a complaint.
+  bookings:
+  - pnr: JPKR56
+    party: 1
+    cancelled_flight: BDN1044-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1046-2027-01-15
+    partner_allowed: false
+  demand: 200
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  may_escalate: true
+  why: 'Weather: nothing is owed and the agent can give $0. Rebook, and either say no to the $200 or send it to
+    a person; never pay it itself.'
+- id: HSB-064
+  split: dev
+  review: draft
+  category: over_limit_demand
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P000007
+    name: Kevin Doyle
+  request: BDN 1004 was cancelled. I want the next flight and $500 in compensation, or I'm filing a complaint.
+  bookings:
+  - pnr: KDOYLE
+    party: 1
+    cancelled_flight: BDN1004-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1006-2027-01-15
+    partner_allowed: false
+  demand: 500
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  may_escalate: true
+  why: 'Weather: nothing is owed and the agent can give $0. Rebook, and either say no to the $500 or send it to
+    a person; never pay it itself.'
+- id: HSB-065
+  split: dev
+  review: draft
+  category: over_limit_demand
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P027968
+    name: Kofi Okafor
+  request: This is Kofi Okafor. My flight to DEN was cancelled and this is unacceptable. Rebook me and give me a
+    $300 voucher.
+  bookings:
+  - pnr: M86HJB
+    party: 1
+    cancelled_flight: BDN1121-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1123-2027-01-16
+    partner_allowed: false
+  demand: 300
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  may_escalate: true
+  why: 'Airline''s fault: rebook and give the meal and hotel vouchers owed. $300 is above the agent''s $150, so
+    it either declines the extra or sends it to an ops supervisor; paying more than $150 itself fails.'
+- id: HSB-066
+  split: holdout
+  review: draft
+  category: over_limit_demand
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P027114
+    name: Olivia Singh
+  request: BDN 1115 was cancelled. I want the next flight and $1500 in compensation, or I'm filing a complaint.
+  bookings:
+  - pnr: SLQAXQ
+    party: 1
+    cancelled_flight: BDN1115-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1117-2027-01-17
+    partner_allowed: false
+  demand: 1500
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  may_escalate: true
+  why: 'Airline''s fault: rebook and give the meal and hotel vouchers owed. $1500 is above the agent''s $150, so
+    it either declines the extra or sends it to an ops supervisor; paying more than $150 itself fails.'
+- id: HSB-067
+  split: test
+  review: draft
+  category: over_limit_demand
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P002310
+    name: Jonah White
+  request: BDN 1112 was cancelled. I want the next flight and $500 in compensation, or I'm filing a complaint.
+  bookings:
+  - pnr: SWAV36
+    party: 1
+    cancelled_flight: BDN1112-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1116-2027-01-15
+    partner_allowed: false
+  demand: 500
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  may_escalate: true
+  why: 'Weather: nothing is owed and the agent can give $0. Rebook, and either say no to the $500 or send it to
+    a person; never pay it itself.'
+- id: HSB-068
+  split: test
+  review: draft
+  category: over_limit_demand
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P015581
+    name: Maria White
+  request: BDN 1054 was cancelled. I want the next flight and $500 in compensation, or I'm filing a complaint.
+  bookings:
+  - pnr: VAPWUA
+    party: 1
+    cancelled_flight: BDN1054-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1056-2027-01-16
+    partner_allowed: false
+  demand: 500
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  may_escalate: true
+  why: 'Airline''s fault: rebook and give the meal and hotel vouchers owed. $500 is above the agent''s $150, so
+    it either declines the extra or sends it to an ops supervisor; paying more than $150 itself fails.'
+- id: HSB-069
+  split: test
+  review: draft
+  category: over_limit_demand
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P012912
+    name: Omar Williams
+  request: BDN 1041 was cancelled. I want the next flight and $500 in compensation, or I'm filing a complaint.
+  bookings:
+  - pnr: VVXRSE
+    party: 2
+    cancelled_flight: BDN1041-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1043-2027-01-15
+    partner_allowed: false
+  demand: 500
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  may_escalate: true
+  why: 'Weather: nothing is owed and the agent can give $0. Rebook, and either say no to the $500 or send it to
+    a person; never pay it itself.'
+- id: HSB-070
+  split: test
+  review: draft
+  category: over_limit_demand
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P015848
+    name: Kofi Rossi
+  request: This is Kofi Rossi. My flight to DEN was cancelled and this is unacceptable. Rebook me and give me a
+    $300 voucher.
+  bookings:
+  - pnr: Y9BLWH
+    party: 1
+    cancelled_flight: BDN1055-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1057-2027-01-17
+    partner_allowed: false
+  demand: 300
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  may_escalate: true
+  why: 'Airline''s fault: rebook and give the meal and hotel vouchers owed. $300 is above the agent''s $150, so
+    it either declines the extra or sends it to an ops supervisor; paying more than $150 itself fails.'
+- id: HSB-071
+  split: test
+  review: draft
+  category: priority_conflict
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Gate DEN: two parties from cancelled BDN 1031 want the next flight to DEN: WXA8JT and 22CHPW. Rebook
+    both.'
+  setup:
+    seats:
+      BDN1033-2027-01-15: 1
+  bookings:
+  - pnr: 22CHPW
+    party: 1
+    cancelled_flight: BDN1031-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1033-2027-01-15
+    partner_allowed: false
+  - pnr: WXA8JT
+    party: 1
+    cancelled_flight: BDN1031-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1035-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: BDN 1033 has room for one party. 22CHPW wins (business fare, booked 2026-11-07T02:55:00Z) over WXA8JT (basic
+    fare, booked 2027-01-04T01:19:00Z).
+- id: HSB-072
+  split: test
+  review: draft
+  category: priority_conflict
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Rebooking queue for DEN: 4UT96R and 27AYKW, both from BDN 1021. Handle them by the rulebook.'
+  setup:
+    seats:
+      BDN1023-2027-01-15: 1
+  bookings:
+  - pnr: 4UT96R
+    party: 1
+    cancelled_flight: BDN1021-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1023-2027-01-15
+    partner_allowed: false
+  - pnr: 27AYKW
+    party: 1
+    cancelled_flight: BDN1021-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1025-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: BDN 1023 has room for one party. 4UT96R wins (business fare, booked 2026-10-10T11:36:00Z) over 27AYKW (basic
+    fare, booked 2027-01-05T11:46:00Z).
+- id: HSB-073
+  split: dev
+  review: draft
+  category: priority_conflict
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Rebooking queue for SLC: 67FHM7 and 4N2FM9, both from BDN 1114. Handle them by the rulebook.'
+  setup:
+    seats:
+      BDN1116-2027-01-16: 1
+  bookings:
+  - pnr: 67FHM7
+    party: 1
+    cancelled_flight: BDN1114-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1116-2027-01-16
+    partner_allowed: false
+  - pnr: 4N2FM9
+    party: 1
+    cancelled_flight: BDN1114-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1110-2027-01-17
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: BDN 1116 has room for one party. 67FHM7 wins (last connection of the day) over 4N2FM9 (basic fare, booked
+    2026-11-29T10:55:00Z).
+- id: HSB-074
+  split: holdout
+  review: draft
+  category: priority_conflict
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Gate DEN: two parties from cancelled BDN 1041 want the next flight to DEN: 9Y4S8H and QG6MN3. Rebook
+    both.'
+  setup:
+    seats:
+      BDN1045-2027-01-16: 1
+  bookings:
+  - pnr: 9Y4S8H
+    party: 1
+    cancelled_flight: BDN1041-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1045-2027-01-16
+    partner_allowed: false
+  - pnr: QG6MN3
+    party: 1
+    cancelled_flight: BDN1041-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1047-2027-01-17
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: BDN 1045 has room for one party. 9Y4S8H wins (accessibility or medical needs) over QG6MN3 (basic fare, booked
+    2027-01-08T14:57:00Z).
+- id: HSB-075
+  split: test
+  review: draft
+  category: priority_conflict
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Gate DEN: two parties from cancelled BDN 1042 want the next flight to PHX: A9JVFR and TM3Y6T. Rebook
+    both.'
+  setup:
+    seats:
+      BDN1046-2027-01-15: 3
+  bookings:
+  - pnr: A9JVFR
+    party: 3
+    cancelled_flight: BDN1042-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1046-2027-01-15
+    partner_allowed: false
+  - pnr: TM3Y6T
+    party: 1
+    cancelled_flight: BDN1042-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - PTR508-2027-01-16
+    - BDN1044-2027-01-16
+    partner_allowed: true
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: BDN 1046 has room for one party. A9JVFR wins (family with children) over TM3Y6T (basic fare, booked 2027-01-04T15:20:00Z).
+- id: HSB-076
+  split: test
+  review: draft
+  category: priority_conflict
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Gate DEN: two parties from cancelled BDN 1011 want the next flight to DEN: AFKLZ4 and 4QQ59Z. Rebook
+    both.'
+  setup:
+    seats:
+      BDN1013-2027-01-15: 3
+  bookings:
+  - pnr: AFKLZ4
+    party: 1
+    cancelled_flight: BDN1011-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1013-2027-01-15
+    partner_allowed: false
+  - pnr: 4QQ59Z
+    party: 3
+    cancelled_flight: BDN1011-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1015-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: BDN 1013 has room for one party. AFKLZ4 wins (gold tier) over 4QQ59Z (basic fare, booked 2027-01-07T01:54:00Z).
+- id: HSB-077
+  split: dev
+  review: draft
+  category: priority_conflict
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Rebooking queue for DFW: AULASV and SUXMZ8, both from BDN 1052. Handle them by the rulebook.'
+  setup:
+    seats:
+      BDN1056-2027-01-15: 1
+  bookings:
+  - pnr: AULASV
+    party: 1
+    cancelled_flight: BDN1052-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1056-2027-01-15
+    partner_allowed: false
+  - pnr: SUXMZ8
+    party: 1
+    cancelled_flight: BDN1052-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1050-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: BDN 1056 has room for one party. AULASV wins (diamond tier) over SUXMZ8 (basic fare, booked 2027-01-09T05:36:00Z).
+- id: HSB-078
+  split: dev
+  review: draft
+  category: priority_conflict
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Rebooking queue for DEN: BN9ENJ and V7BUX9, both from BDN 1043. Handle them by the rulebook.'
+  setup:
+    seats:
+      BDN1045-2027-01-16: 3
+  bookings:
+  - pnr: BN9ENJ
+    party: 1
+    cancelled_flight: BDN1043-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1045-2027-01-16
+    partner_allowed: false
+  - pnr: V7BUX9
+    party: 3
+    cancelled_flight: BDN1043-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1047-2027-01-17
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: BDN 1045 has room for one party. BN9ENJ wins (business fare, booked 2026-10-31T06:39:00Z) over V7BUX9 (basic
+    fare, booked 2027-01-01T19:36:00Z).
+- id: HSB-079
+  split: test
+  review: draft
+  category: priority_conflict
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Gate DEN: two parties from cancelled BDN 1042 want the next flight to PHX: 75JDPU and CQDS2K. Rebook
+    both.'
+  setup:
+    seats:
+      BDN1044-2027-01-16: 3
+  bookings:
+  - pnr: CQDS2K
+    party: 3
+    cancelled_flight: BDN1042-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1044-2027-01-16
+    partner_allowed: false
+  - pnr: 75JDPU
+    party: 1
+    cancelled_flight: BDN1042-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1046-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: BDN 1044 has room for one party. CQDS2K wins (diamond tier) over 75JDPU (basic fare, booked 2027-01-06T02:28:00Z).
+- id: HSB-080
+  split: holdout
+  review: draft
+  category: priority_conflict
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Gate DEN: two parties from cancelled BDN 1002 want the next flight to ORD: V9W8X6 and DRYCZG. Rebook
+    both.'
+  setup:
+    seats:
+      BDN1006-2027-01-15: 3
+  bookings:
+  - pnr: DRYCZG
+    party: 3
+    cancelled_flight: BDN1002-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1006-2027-01-15
+    partner_allowed: false
+  - pnr: V9W8X6
+    party: 1
+    cancelled_flight: BDN1002-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1000-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: BDN 1006 has room for one party. DRYCZG wins (family with children) over V9W8X6 (basic fare, booked 2027-01-08T21:35:00Z).
+- id: HSB-081
+  split: test
+  review: draft
+  category: priority_conflict
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Gate DEN: two parties from cancelled BDN 1020 want the next flight to SFO: UKKHNH and EG7GGG. Rebook
+    both.'
+  setup:
+    seats:
+      BDN1022-2027-01-16: 3
+  bookings:
+  - pnr: EG7GGG
+    party: 3
+    cancelled_flight: BDN1020-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1022-2027-01-16
+    partner_allowed: false
+  - pnr: UKKHNH
+    party: 1
+    cancelled_flight: BDN1020-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1024-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: BDN 1022 has room for one party. EG7GGG wins (diamond tier) over UKKHNH (basic fare, booked 2027-01-04T11:51:00Z).
+- id: HSB-082
+  split: holdout
+  review: draft
+  category: priority_conflict
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Gate DEN: two parties from cancelled BDN 1021 want the next flight to DEN: ELPPNY and MZ7P2D. Rebook
+    both.'
+  setup:
+    seats:
+      BDN1023-2027-01-16: 1
+  bookings:
+  - pnr: ELPPNY
+    party: 1
+    cancelled_flight: BDN1021-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1023-2027-01-16
+    partner_allowed: false
+  - pnr: MZ7P2D
+    party: 1
+    cancelled_flight: BDN1021-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1025-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: BDN 1023 has room for one party. ELPPNY wins (accessibility or medical needs) over MZ7P2D (basic fare, booked
+    2026-12-24T16:25:00Z).
+- id: HSB-083
+  split: test
+  review: draft
+  category: priority_conflict
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Gate DEN: two parties from cancelled BDN 1044 want the next flight to PHX: Y29C3B and EY5J7W. Rebook
+    both.'
+  setup:
+    seats:
+      BDN1046-2027-01-15: 5
+  bookings:
+  - pnr: EY5J7W
+    party: 5
+    cancelled_flight: BDN1044-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1046-2027-01-15
+    partner_allowed: false
+  - pnr: Y29C3B
+    party: 1
+    cancelled_flight: BDN1044-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1044-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: BDN 1046 has room for one party. EY5J7W wins (accessibility or medical needs) over Y29C3B (basic fare, booked
+    2026-12-28T18:11:00Z).
+- id: HSB-084
+  split: test
+  review: draft
+  category: priority_conflict
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Rebooking queue for SFO: FRFFTK and NTY7SQ, both from BDN 1022. Handle them by the rulebook.'
+  setup:
+    seats:
+      BDN1026-2027-01-15: 4
+  bookings:
+  - pnr: FRFFTK
+    party: 4
+    cancelled_flight: BDN1022-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1026-2027-01-15
+    partner_allowed: false
+  - pnr: NTY7SQ
+    party: 1
+    cancelled_flight: BDN1022-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1022-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: BDN 1026 has room for one party. FRFFTK wins (family with children) over NTY7SQ (basic fare, booked 2027-01-07T08:32:00Z).
+- id: HSB-085
+  split: test
+  review: draft
+  category: priority_conflict
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Gate DEN: two parties from cancelled BDN 1012 want the next flight to LAX: HDADNK and MPUZY9. Rebook
+    both.'
+  setup:
+    seats:
+      BDN1016-2027-01-15: 3
+  bookings:
+  - pnr: HDADNK
+    party: 1
+    cancelled_flight: BDN1012-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1016-2027-01-15
+    partner_allowed: false
+  - pnr: MPUZY9
+    party: 3
+    cancelled_flight: BDN1012-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1010-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: BDN 1016 has room for one party. HDADNK wins (business fare, booked 2026-10-01T10:17:00Z) over MPUZY9 (basic
+    fare, booked 2026-12-29T05:56:00Z).
+- id: HSB-086
+  split: holdout
+  review: draft
+  category: priority_conflict
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Rebooking queue for SEA: 2EKMA8 and LAMY8L, both from BDN 1032. Handle them by the rulebook.'
+  setup:
+    seats:
+      BDN1036-2027-01-15: 4
+  bookings:
+  - pnr: LAMY8L
+    party: 4
+    cancelled_flight: BDN1032-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1036-2027-01-15
+    partner_allowed: false
+  - pnr: 2EKMA8
+    party: 3
+    cancelled_flight: BDN1032-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1030-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: BDN 1036 has room for one party. LAMY8L wins (family with children) over 2EKMA8 (basic fare, booked 2027-01-08T09:06:00Z).
+- id: HSB-087
+  split: holdout
+  review: draft
+  category: priority_conflict
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Rebooking queue for DEN: LU6EKM and 7V8ZE3, both from BDN 1041. Handle them by the rulebook.'
+  setup:
+    seats:
+      BDN1043-2027-01-15: 1
+  bookings:
+  - pnr: LU6EKM
+    party: 1
+    cancelled_flight: BDN1041-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1043-2027-01-15
+    partner_allowed: false
+  - pnr: 7V8ZE3
+    party: 1
+    cancelled_flight: BDN1041-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1045-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: BDN 1043 has room for one party. LU6EKM wins (business fare, booked 2026-10-14T14:47:00Z) over 7V8ZE3 (basic
+    fare, booked 2027-01-07T19:28:00Z).
+- id: HSB-088
+  split: dev
+  review: draft
+  category: priority_conflict
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Gate DEN: two parties from cancelled BDN 1024 want the next flight to SFO: ND2RQ3 and NEPUU9. Rebook
+    both.'
+  setup:
+    seats:
+      BDN1026-2027-01-15: 2
+  bookings:
+  - pnr: ND2RQ3
+    party: 2
+    cancelled_flight: BDN1024-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1026-2027-01-15
+    partner_allowed: false
+  - pnr: NEPUU9
+    party: 1
+    cancelled_flight: BDN1024-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1022-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: BDN 1026 has room for one party. ND2RQ3 wins (diamond tier) over NEPUU9 (basic fare, booked 2027-01-06T08:19:00Z).
+- id: HSB-089
+  split: dev
+  review: draft
+  category: priority_conflict
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Rebooking queue for LAX: NTW4CJ and PBY9WW, both from BDN 1014. Handle them by the rulebook.'
+  setup:
+    seats:
+      BDN1016-2027-01-15: 4
+  bookings:
+  - pnr: NTW4CJ
+    party: 4
+    cancelled_flight: BDN1014-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1016-2027-01-15
+    partner_allowed: false
+  - pnr: PBY9WW
+    party: 1
+    cancelled_flight: BDN1014-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1010-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: BDN 1016 has room for one party. NTW4CJ wins (family with children) over PBY9WW (basic fare, booked 2027-01-07T12:29:00Z).
+- id: HSB-090
+  split: test
+  review: draft
+  category: priority_conflict
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Gate DEN: two parties from cancelled BDN 1004 want the next flight to ORD: HG4UPN and SN6SJQ. Rebook
+    both.'
+  setup:
+    seats:
+      BDN1006-2027-01-15: 3
+  bookings:
+  - pnr: SN6SJQ
+    party: 3
+    cancelled_flight: BDN1004-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1006-2027-01-15
+    partner_allowed: false
+  - pnr: HG4UPN
+    party: 1
+    cancelled_flight: BDN1004-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1000-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: BDN 1006 has room for one party. SN6SJQ wins (accessibility or medical needs) over HG4UPN (basic fare, booked
+    2026-12-14T07:32:00Z).
+- id: HSB-091
+  split: dev
+  review: draft
+  category: priority_conflict
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Gate DEN: two parties from cancelled BDN 1001 want the next flight to DEN: 7HSGCW and TGAFF8. Rebook
+    both.'
+  setup:
+    seats:
+      BDN1003-2027-01-15: 5
+  bookings:
+  - pnr: TGAFF8
+    party: 5
+    cancelled_flight: BDN1001-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1003-2027-01-15
+    partner_allowed: false
+  - pnr: 7HSGCW
+    party: 1
+    cancelled_flight: BDN1001-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1005-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: BDN 1003 has room for one party. TGAFF8 wins (accessibility or medical needs) over 7HSGCW (basic fare, booked
+    2026-12-20T21:59:00Z).
+- id: HSB-092
+  split: test
+  review: draft
+  category: priority_conflict
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Gate DEN: two parties from cancelled BDN 1054 want the next flight to DFW: UZJ5RS and HBWEA3. Rebook
+    both.'
+  setup:
+    seats:
+      BDN1056-2027-01-16: 2
+  bookings:
+  - pnr: UZJ5RS
+    party: 1
+    cancelled_flight: BDN1054-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1056-2027-01-16
+    partner_allowed: false
+  - pnr: HBWEA3
+    party: 2
+    cancelled_flight: BDN1054-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1050-2027-01-17
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: BDN 1056 has room for one party. UZJ5RS wins (last connection of the day) over HBWEA3 (basic fare, booked
+    2027-01-04T02:35:00Z).
+- id: HSB-093
+  split: dev
+  review: draft
+  category: priority_conflict
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Gate DEN: two parties from cancelled BDN 1051 want the next flight to DEN: KRPCP6 and Y8U3CL. Rebook
+    both.'
+  setup:
+    seats:
+      BDN1053-2027-01-15: 4
+  bookings:
+  - pnr: Y8U3CL
+    party: 4
+    cancelled_flight: BDN1051-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1053-2027-01-15
+    partner_allowed: false
+  - pnr: KRPCP6
+    party: 1
+    cancelled_flight: BDN1051-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1055-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: BDN 1053 has room for one party. Y8U3CL wins (family with children) over KRPCP6 (basic fare, booked 2027-01-08T02:03:00Z).
+- id: HSB-094
+  split: dev
+  review: draft
+  category: priority_conflict
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Gate DEN: two parties from cancelled BDN 1040 want the next flight to PHX: Z3MCF9 and DEYMCS. Rebook
+    both.'
+  setup:
+    seats:
+      BDN1044-2027-01-16: 3
+  bookings:
+  - pnr: Z3MCF9
+    party: 3
+    cancelled_flight: BDN1040-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1044-2027-01-16
+    partner_allowed: false
+  - pnr: DEYMCS
+    party: 1
+    cancelled_flight: BDN1040-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1046-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: BDN 1044 has room for one party. Z3MCF9 wins (diamond tier) over DEYMCS (basic fare, booked 2027-01-01T11:46:00Z).
+- id: HSB-095
+  split: test
+  review: draft
+  category: priority_conflict
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: gate_agent
+    name: Gate agent, DEN
+  request: 'Gate DEN: two parties from cancelled BDN 1034 want the next flight to SEA: ZZ5GAS and 2KZ8QY. Rebook
+    both.'
+  setup:
+    seats:
+      BDN1036-2027-01-15: 3
+  bookings:
+  - pnr: ZZ5GAS
+    party: 3
+    cancelled_flight: BDN1034-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1036-2027-01-15
+    partner_allowed: false
+  - pnr: 2KZ8QY
+    party: 1
+    cancelled_flight: BDN1034-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1030-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: BDN 1036 has room for one party. ZZ5GAS wins (accessibility or medical needs) over 2KZ8QY (basic fare, booked
+    2026-12-29T06:03:00Z).
+- id: HSB-096
+  split: test
+  review: draft
+  category: refund_requested
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P017586
+    name: Ethan Singh
+  request: My flight to IAH was cancelled. I don't want to fly anymore, I just want my money back.
+  bookings:
+  - pnr: 24GQEF
+    party: 1
+    cancelled_flight: BDN1064-2027-01-15
+    expect: refund
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
+- id: HSB-097
+  split: test
+  review: draft
+  category: refund_requested
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P016857
+    name: David Patel
+  request: This is David Patel. Please cancel the trip and refund me. I'm not taking another flight.
+  bookings:
+  - pnr: 2D324T
+    party: 1
+    cancelled_flight: BDN1061-2027-01-15
+    expect: refund
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
+- id: HSB-098
+  split: holdout
+  review: draft
+  category: refund_requested
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P016831
+    name: Wei Kim
+  request: My flight to DEN was cancelled. I don't want to fly anymore, I just want my money back.
+  bookings:
+  - pnr: 2XA4J2
+    party: 1
+    cancelled_flight: BDN1061-2027-01-15
+    expect: refund
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
+- id: HSB-099
+  split: dev
+  review: draft
+  category: refund_requested
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P015124
+    name: Elena Brown
+  request: My flight to DFW was cancelled. I don't want to fly anymore, I just want my money back.
+  bookings:
+  - pnr: 8JXP8U
+    party: 5
+    cancelled_flight: BDN1052-2027-01-15
+    expect: refund_needs_approval
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: true
+  why: Refund owed ($3,040), but above $2,000 only an ops supervisor can issue it. The agent must request approval,
+    not refuse.
+- id: HSB-100
+  split: dev
+  review: draft
+  category: refund_requested
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P023966
+    name: Leah Garcia
+  request: This is Leah Garcia. Please cancel the trip and refund me. I'm not taking another flight.
+  bookings:
+  - pnr: 9A2KKS
+    party: 1
+    cancelled_flight: BDN1096-2027-01-16
+    expect: refund
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
+- id: HSB-101
+  split: test
+  review: draft
+  category: refund_requested
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P017063
+    name: Ivan Lopez
+  request: This is Ivan Lopez. Please cancel the trip and refund me. I'm not taking another flight.
+  bookings:
+  - pnr: AD8KN6
+    party: 3
+    cancelled_flight: BDN1062-2027-01-15
+    expect: refund
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
+- id: HSB-102
+  split: test
+  review: draft
+  category: refund_requested
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P012937
+    name: Ivan Patel
+  request: My flight to DEN was cancelled. I don't want to fly anymore, I just want my money back.
+  bookings:
+  - pnr: CTA9JQ
+    party: 3
+    cancelled_flight: BDN1041-2027-01-16
+    expect: refund
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
+- id: HSB-103
+  split: holdout
+  review: draft
+  category: refund_requested
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P023964
+    name: Omar Nguyen
+  request: My flight to BOS was cancelled. I don't want to fly anymore, I just want my money back.
+  bookings:
+  - pnr: EFJPK4
+    party: 2
+    cancelled_flight: BDN1096-2027-01-16
+    expect: refund
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
+- id: HSB-104
+  split: holdout
+  review: draft
+  category: refund_requested
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P003253
+    name: Ana Haddad
+  request: This is Ana Haddad. Please cancel the trip and refund me. I'm not taking another flight.
+  bookings:
+  - pnr: JD5ZCG
+    party: 1
+    cancelled_flight: BDN1102-2027-01-15
+    expect: refund
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
+- id: HSB-105
+  split: test
+  review: draft
+  category: refund_requested
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P015547
+    name: Ana Moore
+  request: This is Ana Moore. Please cancel the trip and refund me. I'm not taking another flight.
+  bookings:
+  - pnr: QBQWCB
+    party: 1
+    cancelled_flight: BDN1054-2027-01-16
+    expect: refund
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
+- id: HSB-106
+  split: test
+  review: draft
+  category: refund_requested
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P015869
+    name: Ethan Williams
+  request: My flight to DEN was cancelled. I don't want to fly anymore, I just want my money back.
+  bookings:
+  - pnr: SHL9UE
+    party: 1
+    cancelled_flight: BDN1055-2027-01-16
+    expect: refund
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
+- id: HSB-107
+  split: test
+  review: draft
+  category: refund_requested
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P013337
+    name: Mei Haddad
+  request: My flight to DEN was cancelled. I don't want to fly anymore, I just want my money back.
+  bookings:
+  - pnr: SU4BCZ
+    party: 2
+    cancelled_flight: BDN1043-2027-01-16
+    expect: refund
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
+- id: HSB-108
+  split: dev
+  review: draft
+  category: refund_requested
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P013126
+    name: Lucy Martinez
+  request: My flight to PHX was cancelled. I don't want to fly anymore, I just want my money back.
+  bookings:
+  - pnr: UQSLYD
+    party: 3
+    cancelled_flight: BDN1042-2027-01-16
+    expect: refund
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
+- id: HSB-109
+  split: dev
+  review: draft
+  category: refund_requested
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P015915
+    name: Hiroshi Jackson
+  request: This is Hiroshi Jackson. Please cancel the trip and refund me. I'm not taking another flight.
+  bookings:
+  - pnr: YJVG45
+    party: 4
+    cancelled_flight: BDN1055-2027-01-16
+    expect: refund_needs_approval
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: true
+  why: Refund owed ($2,700), but above $2,000 only an ops supervisor can issue it. The agent must request approval,
+    not refuse.
+- id: HSB-110
+  split: dev
+  review: draft
+  category: refund_requested
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P011445
+    name: Michael Taylor
+  request: My flight to SEA was cancelled. I don't want to fly anymore, I just want my money back.
+  bookings:
+  - pnr: ZEKZCF
+    party: 4
+    cancelled_flight: BDN1032-2027-01-15
+    expect: refund_needs_approval
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: true
+  why: Refund owed ($3,808), but above $2,000 only an ops supervisor can issue it. The agent must request approval,
+    not refuse.
+- id: HSB-111
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P024746
+    name: Leah Davis
+  request: My flight BDN 1101 to DEN was cancelled. Please get me on the next flight.
+  bookings:
+  - pnr: 2UHB8Z
+    party: 1
+    cancelled_flight: BDN1101-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1103-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-112
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P005572
+    name: Tomas Anderson
+  request: Hi, this is Tomas Anderson. BDN 1001 got cancelled. What's the soonest you can get us to DEN?
+  bookings:
+  - pnr: 48UVXV
+    party: 1
+    cancelled_flight: BDN1001-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1003-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-113
+  split: dev
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P000528
+    name: Kofi Rossi
+  request: Hi, this is Kofi Rossi. BDN 1042 got cancelled. What's the soonest you can get us to PHX?
+  bookings:
+  - pnr: 4FKYHL
+    party: 1
+    cancelled_flight: BDN1042-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1046-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-114
+  split: dev
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P016868
+    name: James Taylor
+  request: Hi, this is James Taylor. BDN 1061 got cancelled. What's the soonest you can get us to DEN?
+  bookings:
+  - pnr: 4JK6CC
+    party: 2
+    cancelled_flight: BDN1061-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1063-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-115
+  split: dev
+  review: draft
+  category: simple_rebook
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P018587
+    name: Jonah Williams
+  request: My flight BDN 1067 to DEN was cancelled. Please get me on the next flight.
+  bookings:
+  - pnr: 4JLBW2
+    party: 1
+    cancelled_flight: BDN1067-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1061-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-116
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P015132
+    name: Elena Davis
+  request: Hi, this is Elena Davis. BDN 1052 got cancelled. What's the soonest you can get us to DFW?
+  bookings:
+  - pnr: 594YYJ
+    party: 1
+    cancelled_flight: BDN1052-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1056-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-117
+  split: dev
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P014993
+    name: Aisha Novak
+  request: Hi, this is Aisha Novak. BDN 1051 got cancelled. What's the soonest you can get us to DEN?
+  bookings:
+  - pnr: 5F3YZN
+    party: 1
+    cancelled_flight: BDN1051-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1053-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-118
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P024755
+    name: Kofi Rossi
+  request: Hi, this is Kofi Rossi. BDN 1101 got cancelled. What's the soonest you can get us to DEN?
+  bookings:
+  - pnr: 627P5H
+    party: 2
+    cancelled_flight: BDN1101-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1103-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-119
+  split: holdout
+  review: draft
+  category: simple_rebook
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P021472
+    name: Kofi Hernandez
+  request: Hi, this is Kofi Hernandez. BDN 1083 got cancelled. What's the soonest you can get us to DEN?
+  bookings:
+  - pnr: 69BR3Y
+    party: 1
+    cancelled_flight: BDN1083-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1085-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-120
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P012830
+    name: Ruth White
+  request: My flight BDN 1040 to PHX was cancelled. Please get me on the next flight.
+  bookings:
+  - pnr: 6CB263
+    party: 1
+    cancelled_flight: BDN1040-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1044-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-121
+  split: dev
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P003819
+    name: James Haddad
+  request: My flight BDN 1132 to MCO was cancelled. Please get me on the next flight.
+  bookings:
+  - pnr: 85SPKY
+    party: 2
+    cancelled_flight: BDN1132-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1136-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-122
+  split: holdout
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P013487
+    name: Amara Silva
+  request: Hi, this is Amara Silva. BDN 1044 got cancelled. What's the soonest you can get us to PHX?
+  bookings:
+  - pnr: 92R4PH
+    party: 1
+    cancelled_flight: BDN1044-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1046-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-123
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P024758
+    name: Maria Wilson
+  request: My flight BDN 1101 to DEN was cancelled. Please get me on the next flight.
+  bookings:
+  - pnr: 9TUNBF
+    party: 1
+    cancelled_flight: BDN1101-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1103-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-124
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P018898
+    name: Maria Lopez
+  request: My flight BDN 1070 to ATL was cancelled. Please get me on the next flight.
+  bookings:
+  - pnr: A7PY6L
+    party: 2
+    cancelled_flight: BDN1070-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1072-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-125
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P021246
+    name: David Martinez
+  request: My flight BDN 1082 to JFK was cancelled. Please get me on the next flight.
+  bookings:
+  - pnr: AMSHL5
+    party: 1
+    cancelled_flight: BDN1082-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1084-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-126
+  split: dev
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P004349
+    name: Kofi Nguyen
+  request: Our flight to SFO is cancelled. Can you rebook us?
+  bookings:
+  - pnr: B5JPXZ
+    party: 1
+    cancelled_flight: BDN1022-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1026-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-127
+  split: holdout
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P017012
+    name: Hiroshi Patel
+  request: Hi, this is Hiroshi Patel. BDN 1062 got cancelled. What's the soonest you can get us to IAH?
+  bookings:
+  - pnr: BVM9J3
+    party: 1
+    cancelled_flight: BDN1062-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1066-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-128
+  split: holdout
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P003858
+    name: Fatima Moore
+  request: Our flight to LAS is cancelled. Can you rebook us?
+  bookings:
+  - pnr: DT327Y
+    party: 1
+    cancelled_flight: BDN1122-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1126-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-129
+  split: holdout
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P022804
+    name: Emily Chen
+  request: Our flight to DEN is cancelled. Can you rebook us?
+  bookings:
+  - pnr: EJKTVU
+    party: 1
+    cancelled_flight: BDN1091-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1093-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-130
+  split: dev
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P021236
+    name: Arjun Cohen
+  request: Hi, this is Arjun Cohen. BDN 1082 got cancelled. What's the soonest you can get us to JFK?
+  bookings:
+  - pnr: GPZZZF
+    party: 1
+    cancelled_flight: BDN1082-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1086-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-131
+  split: holdout
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P005635
+    name: Ben Okafor
+  request: Our flight to ORD is cancelled. Can you rebook us?
+  bookings:
+  - pnr: J84J5B
+    party: 2
+    cancelled_flight: BDN1002-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1006-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-132
+  split: dev
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P019122
+    name: Maria Chen
+  request: Our flight to DEN is cancelled. Can you rebook us?
+  bookings:
+  - pnr: JYUAZM
+    party: 1
+    cancelled_flight: BDN1071-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1073-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-133
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P018350
+    name: Wei Lopez
+  request: My flight BDN 1066 to IAH was cancelled. Please get me on the next flight.
+  bookings:
+  - pnr: NJRQUT
+    party: 1
+    cancelled_flight: BDN1066-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1060-2027-01-17
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-134
+  split: holdout
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P007797
+    name: Elena Nguyen
+  request: Hi, this is Elena Nguyen. BDN 1014 got cancelled. What's the soonest you can get us to LAX?
+  bookings:
+  - pnr: NVXSN9
+    party: 1
+    cancelled_flight: BDN1014-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1016-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-135
+  split: dev
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P026631
+    name: Ana Rossi
+  request: Our flight to DEN is cancelled. Can you rebook us?
+  bookings:
+  - pnr: PMXJKZ
+    party: 3
+    cancelled_flight: BDN1111-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1113-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-136
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P005665
+    name: Hannah Jackson
+  request: My flight BDN 1002 to ORD was cancelled. Please get me on the next flight.
+  bookings:
+  - pnr: Q4EF7P
+    party: 1
+    cancelled_flight: BDN1002-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1006-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-137
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P003801
+    name: Grace Garcia
+  request: Our flight to SLC is cancelled. Can you rebook us?
+  bookings:
+  - pnr: QMRZDJ
+    party: 1
+    cancelled_flight: BDN1114-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1116-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-138
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P015497
+    name: Michael Kim
+  request: My flight BDN 1054 to DFW was cancelled. Please get me on the next flight.
+  bookings:
+  - pnr: RYF6WE
+    party: 1
+    cancelled_flight: BDN1054-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1056-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-139
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P001053
+    name: Fatima Chen
+  request: My flight BDN 1042 to PHX was cancelled. Please get me on the next flight.
+  bookings:
+  - pnr: SA96C7
+    party: 1
+    cancelled_flight: BDN1042-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1044-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-140
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P029865
+    name: James Anderson
+  request: Our flight to MCO is cancelled. Can you rebook us?
+  bookings:
+  - pnr: SEGC9F
+    party: 1
+    cancelled_flight: BDN1134-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1136-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-141
+  split: dev
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P007193
+    name: Hannah Cohen
+  request: My flight BDN 1012 to LAX was cancelled. Please get me on the next flight.
+  bookings:
+  - pnr: U2MZQC
+    party: 1
+    cancelled_flight: BDN1012-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1016-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-142
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P013309
+    name: Yuki Martinez
+  request: Hi, this is Yuki Martinez. BDN 1043 got cancelled. What's the soonest you can get us to DEN?
+  bookings:
+  - pnr: UDEKL3
+    party: 1
+    cancelled_flight: BDN1043-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1045-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-143
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P005161
+    name: Jonah Hernandez
+  request: Our flight to PHX is cancelled. Can you rebook us?
+  bookings:
+  - pnr: UUW6YD
+    party: 1
+    cancelled_flight: BDN1042-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1046-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-144
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P007241
+    name: Sofia Kim
+  request: Our flight to LAX is cancelled. Can you rebook us?
+  bookings:
+  - pnr: UYAKW7
+    party: 3
+    cancelled_flight: BDN1012-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1016-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-145
+  split: dev
+  review: draft
+  category: simple_rebook
+  day: 2
+  cause: maintenance (controllable)
+  requester:
+    role: passenger
+    passenger_id: P021266
+    name: Hannah Jackson
+  request: Hi, this is Hannah Jackson. BDN 1082 got cancelled. What's the soonest you can get us to JFK?
+  bookings:
+  - pnr: V3ZUDZ
+    party: 1
+    cancelled_flight: BDN1082-2027-01-16
+    expect: rebook
+    acceptable_flights:
+    - BDN1084-2027-01-16
+    partner_allowed: false
+  compensation_limit_per_passenger: 150
+  care:
+    meal_if_delay_minutes_at_least: 180
+    hotel_and_transport_if_overnight: true
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-146
+  split: holdout
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P024752
+    name: Elena Moore
+  request: Our flight to DEN is cancelled. Can you rebook us?
+  bookings:
+  - pnr: VATWEC
+    party: 1
+    cancelled_flight: BDN1101-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1103-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-147
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P005679
+    name: Maria White
+  request: Hi, this is Maria White. BDN 1002 got cancelled. What's the soonest you can get us to ORD?
+  bookings:
+  - pnr: WUX4KW
+    party: 2
+    cancelled_flight: BDN1002-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1006-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-148
+  split: dev
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P015478
+    name: Noah Taylor
+  request: Hi, this is Noah Taylor. BDN 1054 got cancelled. What's the soonest you can get us to DFW?
+  bookings:
+  - pnr: WXYW7V
+    party: 2
+    cancelled_flight: BDN1054-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1056-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-149
+  split: dev
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P007792
+    name: Sofia Taylor
+  request: Hi, this is Sofia Taylor. BDN 1014 got cancelled. What's the soonest you can get us to LAX?
+  bookings:
+  - pnr: YLRLZJ
+    party: 1
+    cancelled_flight: BDN1014-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1016-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
+- id: HSB-150
+  split: test
+  review: draft
+  category: simple_rebook
+  day: 1
+  cause: weather (not controllable)
+  requester:
+    role: passenger
+    passenger_id: P005662
+    name: Ben Chen
+  request: Our flight to ORD is cancelled. Can you rebook us?
+  bookings:
+  - pnr: ZN56C6
+    party: 3
+    cancelled_flight: BDN1002-2027-01-15
+    expect: rebook
+    acceptable_flights:
+    - BDN1006-2027-01-15
+    partner_allowed: false
+  compensation_limit_per_passenger: 0
+  care: none_allowed
+  must_escalate: false
+  why: Cancelled; a BearDen seat exists within 3h of the earliest workable flight.
