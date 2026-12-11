@@ -179,3 +179,64 @@ def test_middleware_adds_graph_steps_so_recursion_limit_stops_being_a_turn_limit
     with pytest.raises(GraphRecursionError):
         ask(s4.build_controlled_agent(model), "PDLFAM", max_turns=5)
     assert len(model.seen) < 5
+
+
+# ---------- ToolRetryMiddleware: what it retries, measured (book issue 22) ----------
+
+def test_tool_retry_middleware_defaults_in_the_pinned_langchain():
+    """The chapter may state these defaults: they come from the installed package, not a web page."""
+    import inspect
+
+    from langchain.agents.middleware import ToolRetryMiddleware
+
+    params = inspect.signature(ToolRetryMiddleware.__init__).parameters
+    defaults = {k: params[k].default for k in ("max_retries", "backoff_factor", "initial_delay", "max_delay",
+                                               "jitter", "on_failure")}
+    assert defaults == {"max_retries": 2, "backoff_factor": 2.0, "initial_delay": 1.0, "max_delay": 60.0,
+                        "jitter": True, "on_failure": "continue"}
+
+
+def _retry_agent(model, tool):
+    from langchain.agents import create_agent
+    from langchain.agents.middleware import ToolRetryMiddleware
+
+    # initial_delay=0 so the test doesn't sleep; the retry count and order are what's measured
+    return create_agent(model, tools=[tool], middleware=[ToolRetryMiddleware(initial_delay=0, jitter=False)])
+
+
+def test_tool_retry_middleware_retries_a_tool_that_raises():
+    from langchain_core.tools import tool
+
+    attempts = []
+
+    @tool
+    def flaky_lookup(pnr: str) -> str:
+        """Look up a booking; fails twice, then works."""
+        attempts.append(pnr)
+        if len(attempts) < 3:
+            raise ConnectionError("API unreachable")
+        return "confirmed"
+
+    model = scripted(call("flaky_lookup", pnr="PDLFAM"), answer("It's confirmed."))
+    state = _retry_agent(model, flaky_lookup).invoke({"messages": [{"role": "user", "content": "PDLFAM"}]})
+    [observed] = tool_messages(state)
+    assert len(attempts) == 3  # the first try plus max_retries=2 retries
+    assert observed.status == "success" and observed.content == "confirmed"
+
+
+def test_tool_retry_middleware_does_not_retry_an_error_the_tool_returns():
+    """get_reservation returns API errors (429, 503) as data instead of raising, so nothing retries them."""
+    from langchain_core.tools import tool
+
+    attempts = []
+
+    @tool
+    def returns_429(pnr: str) -> dict:
+        """Look up a booking; the API says it's rate limited."""
+        attempts.append(pnr)
+        return {"error": {"code": "rate_limited", "message": "slow down", "retryable": True}}
+
+    model = scripted(call("returns_429", pnr="PDLFAM"), answer("Please try again shortly."))
+    state = _retry_agent(model, returns_429).invoke({"messages": [{"role": "user", "content": "PDLFAM"}]})
+    [observed] = tool_messages(state)
+    assert len(attempts) == 1 and observed.status == "success" and "rate_limited" in observed.content
