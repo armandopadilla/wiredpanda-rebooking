@@ -1,4 +1,4 @@
-"""BearDen Airlines mock API.
+"""WiredPanda Airline mock API.
 
     uvicorn api.main:app --reload        # then open http://127.0.0.1:8000/docs
 
@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="BearDen Airlines API",
+    title="WiredPanda Airline API",
     version="0.1.0",
     description="Mock airline API for *Hands-on Agent Harness Engineering*. Synthetic data only.",
     lifespan=lifespan,

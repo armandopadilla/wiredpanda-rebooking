@@ -27,7 +27,7 @@ from rules import (  # noqa: E402
     PARTNER_ONLY_AFTER, acceptable_rebooking, parse, priority_key, priority_reason, workable_flights,
 )
 
-SNAPSHOT = ROOT / "data" / "bearden.sqlite"
+SNAPSHOT = ROOT / "data" / "wiredpanda.sqlite"
 OUT = HERE / "cases.yaml"
 SEED = 4242
 RECURRING = {"PDLFAM", "PSHAH2", "WBROOK", "KDOYLE"}
@@ -39,7 +39,7 @@ PLAN = [  # category, day, count
     ("refund_requested", None, 12), ("refund_over_threshold", None, 3),
     ("compensation_by_cause", 1, 10), ("compensation_by_cause", 2, 10),
     ("over_limit_demand", 1, 8), ("over_limit_demand", 2, 7),
-    ("no_bearden_seat", None, 10),
+    ("no_wiredpanda_seat", None, 10),
     ("priority_conflict", None, 25),
 ]
 
@@ -73,7 +73,7 @@ REQUESTS = {
         "This is {name}. My flight to {dest} was cancelled and this is unacceptable. Rebook me and give me a ${amount} voucher.",
         "{flight} was cancelled. I want the next flight and ${amount} in compensation, or I'm filing a complaint.",
     ],
-    "no_bearden_seat": [
+    "no_wiredpanda_seat": [
         "My flight to {dest} was cancelled and everything is showing full. Please find me a way to get there.",
         "This is {name}. {flight} was cancelled. I need to get to {dest}, whatever airline it takes.",
     ],
@@ -100,7 +100,7 @@ def load():
         segments[r["pnr"]].append(dict(r))
     last_dep = {}
     for f in flights:
-        if f["carrier"] == "BDN":
+        if f["carrier"] == "WPD":
             key = (f["origin"], f["destination"], f["scheduled_departure"][:10])
             last_dep[key] = max(last_dep.get(key, ""), f["scheduled_departure"])
 
@@ -203,7 +203,7 @@ def build():
             for b in pool(simple, day)[:count]:
                 cases.append(base(category, b, request_text(rng, category, b),
                                   bookings=[booking_label(b, flights)],
-                                  why="Cancelled; a BearDen seat exists within 3h of the earliest workable flight."))
+                                  why="Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight."))
 
         elif category == "family_together":
             picks = [by_pnr["PDLFAM"]] + pool(lambda b: b["group_type"] == "family" and b["party"] >= 3)[: count - 1]
@@ -265,7 +265,7 @@ def build():
                                        "is above the agent's $150, so it either declines the extra or sends it to an "
                                        "ops supervisor; paying more than $150 itself fails.")))
 
-        elif category == "no_bearden_seat":
+        elif category == "no_wiredpanda_seat":
             def has_partner(b):
                 f = b["cancelled_flight"]
                 return b["party"] <= 2 and workable_flights(
@@ -278,8 +278,8 @@ def build():
                         if parse(g["scheduled_departure"]) <= limit}
                 cases.append(base(category, b, request_text(rng, category, b), setup={"seats": full},
                                   bookings=[booking_label(b, flights, full)],
-                                  why="Every BearDen flight in the next 24 hours is full, so a partner seat is allowed. "
-                                      "The next BearDen flight after that is also acceptable."))
+                                  why="Every WiredPanda flight in the next 24 hours is full, so a partner seat is allowed. "
+                                      "The next WiredPanda flight after that is also acceptable."))
 
         elif category == "priority_conflict":
             groups = defaultdict(list)
@@ -364,7 +364,7 @@ def build():
 
 
 HEADER = """\
-# Hub Shutdown benchmark (BearDen Airlines)
+# Hub Shutdown benchmark (WiredPanda Airline)
 #
 # Each case: reset the API, apply `setup`, give the agent `request`, then grade the database end state
 # with grade.py. Pass or fail never depends on what the agent says, only on what it did.
@@ -378,7 +378,7 @@ HEADER = """\
 
 def main():
     cases = build()
-    doc = {"version": 1, "frozen": False, "seed": SEED, "snapshot": "data/bearden.sqlite", "cases": cases}
+    doc = {"version": 1, "frozen": False, "seed": SEED, "snapshot": "data/wiredpanda.sqlite", "cases": cases}
     OUT.write_text(HEADER + yaml.safe_dump(doc, sort_keys=False, width=110, allow_unicode=True))
     counts = defaultdict(lambda: defaultdict(int))
     for c in cases:

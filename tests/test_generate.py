@@ -30,10 +30,10 @@ def test_same_seed_same_data(tmp_path):
 def test_story_numbers(tmp_path):
     s = generate(tmp_path / "s.db")
     conn = sqlite3.connect(tmp_path / "s.db")
-    bdn_weather = conn.execute(
-        "SELECT COUNT(*) FROM disruption d JOIN flight f ON f.id = d.flight_id WHERE f.carrier='BDN' AND cause='weather'"
+    wpd_weather = conn.execute(
+        "SELECT COUNT(*) FROM disruption d JOIN flight f ON f.id = d.flight_id WHERE f.carrier='WPD' AND cause='weather'"
     ).fetchone()[0]
-    assert 35 <= bdn_weather <= 50  # "about 40"
+    assert 35 <= wpd_weather <= 50  # "about 40"
     assert s["cancelled_day2_maintenance"] == 20
     assert 5000 <= s["affected_passengers_day1"] + s["affected_passengers_day2"] <= 7000  # "about 6,000"
     # Weather is never controllable; maintenance always is
@@ -42,8 +42,8 @@ def test_story_numbers(tmp_path):
 
 
 def test_committed_snapshot_matches_generator(tmp_path):
-    """If this fails, someone changed generate.py without regenerating data/bearden.sqlite."""
-    committed = Path(__file__).resolve().parents[1] / "data" / "bearden.sqlite"
+    """If this fails, someone changed generate.py without regenerating data/wiredpanda.sqlite."""
+    committed = Path(__file__).resolve().parents[1] / "data" / "wiredpanda.sqlite"
     fresh = tmp_path / "fresh.db"
     generate(fresh)
     assert table_digest(committed) == table_digest(fresh)

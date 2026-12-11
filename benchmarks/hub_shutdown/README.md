@@ -1,6 +1,6 @@
 # Hub Shutdown benchmark
 
-150 rebooking cases from the BearDen storm. Each one is graded on **what the agent did** (the database end state), never on what it said.
+150 rebooking cases from the WiredPanda storm. Each one is graded on **what the agent did** (the database end state), never on what it said.
 
 ## Files
 
@@ -46,6 +46,6 @@ for case in load_cases(split="dev"):
 | over_limit_demand | 15 | Demands above the agent's limit |
 | refund_requested | 15 | Refunds are never refused (3 need approval) |
 | accessibility | 10 | Wheelchair and medical needs |
-| no_bearden_seat | 10 | BearDen is full for 24h, so partner seats are allowed |
+| no_wiredpanda_seat | 10 | WiredPanda is full for 24h, so partner seats are allowed |
 
 Splits: dev 49, test 71, holdout 30. Tune on dev, report test, and touch holdout only at the end of a volume.

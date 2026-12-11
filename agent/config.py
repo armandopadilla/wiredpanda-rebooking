@@ -8,7 +8,7 @@ DEFAULT_MODEL_ID = "global.anthropic.claude-sonnet-5-5"
 
 
 def model_id() -> str:
-    return os.environ.get("BEARDEN_MODEL_ID", DEFAULT_MODEL_ID)
+    return os.environ.get("WIREDPANDA_MODEL_ID", DEFAULT_MODEL_ID)
 
 
 def aws_region() -> str:
@@ -16,4 +16,4 @@ def aws_region() -> str:
 
 
 def api_url() -> str:
-    return os.environ.get("BEARDEN_API_URL", "http://127.0.0.1:8000")
+    return os.environ.get("WIREDPANDA_API_URL", "http://127.0.0.1:8000")

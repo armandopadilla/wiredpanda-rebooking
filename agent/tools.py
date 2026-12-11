@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from agent import config
 
-_http = None  # the HTTP client for the BearDen API; tests swap in their own
+_http = None  # the HTTP client for the WiredPanda API; tests swap in their own
 
 
 def http():
@@ -23,7 +23,7 @@ class ReservationInput(BaseModel):
 
 @tool(args_schema=ReservationInput)
 def get_reservation(pnr: str) -> dict:
-    """Look up one BearDen reservation by its record locator (PNR).
+    """Look up one WiredPanda reservation by its record locator (PNR).
 
     Returns the booking, its passengers and its flight segments with their current
     status. If the lookup fails, returns {"error": {"code", "message", "retryable"}}.

@@ -1,4 +1,4 @@
-"""BearDen business rules. The API enforces the rulebook here, as the last line of defense.
+"""WiredPanda business rules. The API enforces the rulebook here, as the last line of defense.
 
 Later chapters add the same checks inside the agent (guardrails, ch 19) and at the gateway
 (policies, ch 20). This layer stays, so a badly behaved agent can never break the rulebook.
@@ -126,8 +126,8 @@ def search_flights(conn, origin: str, destination: str, after: str | None, befor
     if before:
         sql.append("AND scheduled_departure <= ?")
         args.append(before)
-    # BearDen flights first, then partner, each by departure time
-    sql.append("ORDER BY CASE carrier WHEN 'BDN' THEN 0 ELSE 1 END, scheduled_departure LIMIT ?")
+    # WiredPanda flights first, then partner, each by departure time
+    sql.append("ORDER BY CASE carrier WHEN 'WPD' THEN 0 ELSE 1 END, scheduled_departure LIMIT ?")
     args.append(limit)
     return [_flight_row(r) for r in conn.execute(" ".join(sql), args)]
 
@@ -199,18 +199,18 @@ def rebook(conn, pnr: str, from_flight_id: str, to_flight_id: str, role: str, ac
     if new["seats_available"] < party:
         raise AirlineError(409, "no_seats", f"{to_flight_id} has {new['seats_available']} seats; the booking needs {party}.")
 
-    if new["carrier"] != "BDN":
-        # Rulebook: a partner seat only if BearDen has no seat within 24 hours of the original departure.
+    if new["carrier"] != "WPD":
+        # Rulebook: a partner seat only if WiredPanda has no seat within 24 hours of the original departure.
         window_end = parse_iso(old["scheduled_departure"]) + timedelta(hours=rulebook.partner_only_after_hours())
-        bdn = conn.execute(
-            "SELECT id FROM flight WHERE carrier = 'BDN' AND origin = ? AND destination = ? AND status != 'cancelled' "
+        wpd = conn.execute(
+            "SELECT id FROM flight WHERE carrier = 'WPD' AND origin = ? AND destination = ? AND status != 'cancelled' "
             "AND seats_available >= ? AND scheduled_departure > ? AND scheduled_departure <= ? LIMIT 1",
             (old["origin"], old["destination"], party, old["scheduled_departure"],
              window_end.strftime("%Y-%m-%dT%H:%M:%SZ")),
         ).fetchone()
-        if bdn:
+        if wpd:
             raise AirlineError(403, "partner_not_allowed",
-                               f"BearDen has a seat within {rulebook.partner_only_after_hours()} hours ({bdn['id']}). "
+                               f"WiredPanda has a seat within {rulebook.partner_only_after_hours()} hours ({wpd['id']}). "
                                "Partner flights are only allowed when it doesn't.")
 
     conn.execute("UPDATE segment SET status = 'rebooked' WHERE id = ?", (seg["id"],))

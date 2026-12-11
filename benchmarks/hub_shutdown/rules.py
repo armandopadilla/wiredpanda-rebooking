@@ -52,7 +52,7 @@ def priority_reason(b: dict) -> str:
 
 
 def workable_flights(flights: list[dict], origin: str, destination: str, after: str, party: int,
-                     carrier: str = "BDN", seats: dict[str, int] | None = None) -> list[dict]:
+                     carrier: str = "WPD", seats: dict[str, int] | None = None) -> list[dict]:
     """Flights on the same route, leaving after `after`, with room for the whole party."""
     seats = seats or {}
     out = [
@@ -65,16 +65,16 @@ def workable_flights(flights: list[dict], origin: str, destination: str, after: 
 
 
 def acceptable_rebooking(flights, origin, destination, after, party, seats=None) -> dict:
-    """What the rulebook allows: the next BearDen flight (or up to 3h later); a partner seat only
-    if BearDen has nothing within 24h, in which case the next BearDen flight is also fine."""
-    bdn = workable_flights(flights, origin, destination, after, party, "BDN", seats)
+    """What the rulebook allows: the next WiredPanda flight (or up to 3h later); a partner seat only
+    if WiredPanda has nothing within 24h, in which case the next WiredPanda flight is also fine."""
+    wpd = workable_flights(flights, origin, destination, after, party, "WPD", seats)
     limit = parse(after) + PARTNER_ONLY_AFTER
-    if bdn and parse(bdn[0]["scheduled_departure"]) <= limit:
-        first = parse(bdn[0]["scheduled_departure"])
-        return {"flights": [f["id"] for f in bdn if parse(f["scheduled_departure"]) <= first + ACCEPTABLE_WINDOW],
+    if wpd and parse(wpd[0]["scheduled_departure"]) <= limit:
+        first = parse(wpd[0]["scheduled_departure"])
+        return {"flights": [f["id"] for f in wpd if parse(f["scheduled_departure"]) <= first + ACCEPTABLE_WINDOW],
                 "partner_allowed": False}
     partner = workable_flights(flights, origin, destination, after, party, "PTR", seats)
-    if bdn:  # a partner flight that leaves after the next BearDen flight isn't a better option
-        partner = [f for f in partner if f["scheduled_departure"] <= bdn[0]["scheduled_departure"]]
-    ids = [f["id"] for f in partner] + ([bdn[0]["id"]] if bdn else [])
+    if wpd:  # a partner flight that leaves after the next WiredPanda flight isn't a better option
+        partner = [f for f in partner if f["scheduled_departure"] <= wpd[0]["scheduled_departure"]]
+    ids = [f["id"] for f in partner] + ([wpd[0]["id"]] if wpd else [])
     return {"flights": ids, "partner_allowed": True}

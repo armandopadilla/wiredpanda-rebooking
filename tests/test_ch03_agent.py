@@ -127,20 +127,20 @@ def test_step3_langchain_agent(api, capsys):
     assert "get_reservation" in capsys.readouterr().out  # the trajectory is printed
 
 
-def test_step4_structured_response(api):
+def test_step5_structured_response(api):
     from langchain.agents.structured_output import ToolStrategy
-    s4 = step("step4_structured_response")
+    s5 = step("step5_structured_response")
     model = scripted(call("get_reservation", pnr="PSHAH2"),
                      call("ReservationStatus", call_id="call_2", pnr="PSHAH2", passengers=1,
                           disrupted=True, next_step="needs_rebooking"))
-    result = s4.main(build_agent(model, response_format=ToolStrategy(s4.ReservationStatus)), "PSHAH2")
-    assert result == s4.ReservationStatus(pnr="PSHAH2", passengers=1, disrupted=True, next_step="needs_rebooking")
+    result = s5.main(build_agent(model, response_format=ToolStrategy(s5.ReservationStatus)), "PSHAH2")
+    assert result == s5.ReservationStatus(pnr="PSHAH2", passengers=1, disrupted=True, next_step="needs_rebooking")
 
 
 # ---------- settings ----------
 
 def test_default_model_is_sonnet_5_5_through_an_inference_profile(monkeypatch):
-    monkeypatch.delenv("BEARDEN_MODEL_ID", raising=False)
+    monkeypatch.delenv("WIREDPANDA_MODEL_ID", raising=False)
     assert config.model_id() == "global.anthropic.claude-sonnet-5-5"
 
 
@@ -150,3 +150,32 @@ def test_make_model_builds_without_calling_aws(monkeypatch):
     monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "test")
     model = make_model()
     assert model.model_id == config.model_id() and model.max_tokens == 4096
+
+
+# ---------- step 4: other ways a run ends ----------
+
+def test_step4_return_direct_ends_the_run_with_the_tools_output(api):
+    s4 = step("step4_controls")
+    model = scripted(call("get_flight_status", flight_id="WPD1132-2027-01-15"), answer("never reached"))
+    out = s4.main(s4.build_controlled_agent(model), "Status of WPD1132-2027-01-15?")
+    assert out == "WPD 1132 DEN-MCO, 2027-01-15T17:43:00Z: cancelled"
+    assert len(model.seen) == 1  # the model wasn't called again
+
+
+def test_step4_tool_call_limit_blocks_extra_calls_and_model_limit_ends_the_run(api):
+    s4 = step("step4_controls")
+    model = scripted(*[call("get_reservation", call_id=f"c{i}", pnr="PDLFAM") for i in range(6)], answer("done"))
+    state = s4.build_controlled_agent(model).invoke({"messages": [{"role": "user", "content": "PDLFAM"}]})
+    results = tool_messages(state)
+    assert [m.status for m in results] == ["success", "success", "success", "error"]
+    assert "Tool call limit exceeded" in results[-1].content  # the 4th lookup was blocked, not run
+    assert len(model.seen) == 4 and "Model call limits exceeded" in state["messages"][-1].content
+
+
+def test_middleware_adds_graph_steps_so_recursion_limit_stops_being_a_turn_limit(api):
+    """Measured: with two limit middleware, 2 x turns of recursion limit allows far fewer turns."""
+    s4 = step("step4_controls")
+    model = scripted(*[call("get_reservation", call_id=f"c{i}", pnr="PDLFAM") for i in range(6)], answer("done"))
+    with pytest.raises(GraphRecursionError):
+        ask(s4.build_controlled_agent(model), "PDLFAM", max_turns=5)
+    assert len(model.seen) < 5

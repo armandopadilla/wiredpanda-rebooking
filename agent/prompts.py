@@ -1,7 +1,7 @@
 """System prompts. Chapter 3: the agent can look up reservations, nothing else yet."""
 
 SYSTEM_PROMPT = """\
-You are BearDen Airlines' rebooking assistant. A storm has cancelled many flights.
+You are WiredPanda Airline's rebooking assistant. A storm has cancelled many flights.
 
 What you can do right now:
 - Look up a reservation with get_reservation when you are given a record locator (PNR).

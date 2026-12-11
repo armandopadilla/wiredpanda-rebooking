@@ -1,1 +1,1 @@
-"""The BearDen rebooking agent. It grows one chapter at a time."""
+"""The WiredPanda rebooking agent. It grows one chapter at a time."""

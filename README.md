@@ -1,12 +1,12 @@
-# BearDen Airlines
+# WiredPanda Airline
 
 The companion app for *Hands-on Agent Harness Engineering*. It's a mock airline API with a storm already in progress. Over the book, you build an AI agent that rebooks the stranded passengers.
 
-> Everything here is fictional. BearDen Airlines, its partner airline and every passenger are made up.
+> Everything here is fictional. WiredPanda Airline, its partner airline and every passenger are made up.
 
 ## The story
 
-- **Day 1, Friday 15 January 2027:** a blizzard closes Denver (DEN), BearDen's hub, from 10:00 to 16:00. 42 BearDen flights are cancelled. Weather isn't the airline's fault.
+- **Day 1, Friday 15 January 2027:** a blizzard closes Denver (DEN), WiredPanda's hub, from 10:00 to 16:00. 42 WiredPanda flights are cancelled. Weather isn't the airline's fault.
 - **Day 2, Saturday:** a maintenance problem grounds 10 aircraft and cancels 20 more flights. That one **is** the airline's fault, so passengers are owed more.
 - **Day 3, Sunday:** a normal day.
 
@@ -78,7 +78,7 @@ Every error looks the same:
 | Endpoint | What it does |
 |---|---|
 | `POST /admin/reset` | Puts every booking and seat back to the start of the storm |
-| `POST /admin/setup` | Sets up a benchmark case, e.g. marks flights full: `{"seats": {"BDN1026-2027-01-15": 0}}` |
+| `POST /admin/setup` | Sets up a benchmark case, e.g. marks flights full: `{"seats": {"WPD1026-2027-01-15": 0}}` |
 | `POST /admin/faults` | Makes the API slow, flaky or rate limited, e.g. `{"error_rate": 0.2, "seed": 1}` |
 | `GET /admin/state/{pnr}` | Everything that happened to one booking |
 

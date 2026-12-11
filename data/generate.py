@@ -1,8 +1,8 @@
-"""Generate the BearDen Airlines starting snapshot (data/bearden.sqlite).
+"""Generate the WiredPanda Airline starting snapshot (data/wiredpanda.sqlite).
 
 Seeded, so every reader gets exactly the same flights, passengers and bookings.
 
-    python data/generate.py              # writes data/bearden.sqlite
+    python data/generate.py              # writes data/wiredpanda.sqlite
     python data/generate.py --out x.db   # somewhere else
 
 The story (BOOK_BIBLE.md section 5):
@@ -134,11 +134,11 @@ class Builder:
                 out_dep, in_arr = PAIRS[p]
                 out_dep += jitter[(spoke, p)]
                 in_arr += jitter[(spoke, p)]
-                self._add_flight(day, f"BDN {number[(spoke, p, 0)]}", "BDN", "DEN", spoke,
+                self._add_flight(day, f"WPD {number[(spoke, p, 0)]}", "WPD", "DEN", spoke,
                                  utc(day, out_dep), block, tail, seats)
-                self._add_flight(day, f"BDN {number[(spoke, p, 1)]}", "BDN", spoke, "DEN",
+                self._add_flight(day, f"WPD {number[(spoke, p, 1)]}", "WPD", spoke, "DEN",
                                  utc(day, in_arr - block), block, tail, seats)
-            # Partner (fictional carrier PTR): one flight each way per spoke, few seats sold to BearDen.
+            # Partner (fictional carrier PTR): one flight each way per spoke, few seats sold to WiredPanda.
             for i, spoke in enumerate(SPOKES):
                 block = AIRPORTS[spoke][2]
                 self._add_flight(day, f"PTR {500 + i * 2}", "PTR", "DEN", spoke, utc(day, 13 * 60 + 15),
@@ -232,7 +232,7 @@ class Builder:
             f["available"] -= len(party)
         return pnr
 
-    def find(self, origin, dest, day, carrier="BDN", pair=None):
+    def find(self, origin, dest, day, carrier="WPD", pair=None):
         cands = sorted(
             (x for x in self.flights.values() if x["origin"] == origin and x["dest"] == dest
              and x["carrier"] == carrier and x["day"].strftime("%Y-%m-%d") == day),
@@ -280,15 +280,15 @@ class Builder:
                       booked_at=datetime(2026, 12, 15, 22, 10, tzinfo=timezone.utc))
 
     def fill_bookings(self) -> None:
-        bdn = [x for x in self.flights.values() if x["carrier"] == "BDN"]
-        target = {x["id"]: int(x["capacity"] * (1 - LOAD_FACTOR)) for x in bdn}  # seats left unsold
+        wpd = [x for x in self.flights.values() if x["carrier"] == "WPD"]
+        target = {x["id"]: int(x["capacity"] * (1 - LOAD_FACTOR)) for x in wpd}  # seats left unsold
 
         def room(x, n):
             return x["available"] - n >= target[x["id"]]
 
-        inbound = sorted((x for x in bdn if x["dest"] == "DEN"), key=lambda x: x["arr"])
-        outbound = sorted((x for x in bdn if x["origin"] == "DEN"), key=lambda x: x["dep"])
-        total_seats = sum(x["capacity"] for x in bdn)
+        inbound = sorted((x for x in wpd if x["dest"] == "DEN"), key=lambda x: x["arr"])
+        outbound = sorted((x for x in wpd if x["origin"] == "DEN"), key=lambda x: x["dep"])
+        total_seats = sum(x["capacity"] for x in wpd)
 
         # Connections first: X -> DEN -> Y, 45 to 180 minutes at DEN
         conn_target = int(total_seats * LOAD_FACTOR * CONNECTION_SHARE / 2)
@@ -312,7 +312,7 @@ class Builder:
             filled += len(party)
 
         # Then direct bookings until every flight reaches the load factor
-        for x in sorted(bdn, key=lambda x: x["id"]):
+        for x in sorted(wpd, key=lambda x: x["id"]):
             while room(x, 1):
                 kind, party, kids = self._random_party_sized(x["available"] - target[x["id"]])
                 if not party:
@@ -383,7 +383,7 @@ def summarize(conn: sqlite3.Connection) -> dict:
         JOIN segment s ON s.pnr = bp.pnr JOIN disruption d ON d.flight_id = s.flight_id
         WHERE d.cause = '{}'"""
     return {
-        "bearden_flights": q("SELECT COUNT(*) FROM flight WHERE carrier = 'BDN'"),
+        "wiredpanda_flights": q("SELECT COUNT(*) FROM flight WHERE carrier = 'WPD'"),
         "partner_flights": q("SELECT COUNT(*) FROM flight WHERE carrier = 'PTR'"),
         "cancelled_day1_weather": q("SELECT COUNT(*) FROM disruption WHERE cause = 'weather'"),
         "cancelled_day2_maintenance": q("SELECT COUNT(*) FROM disruption WHERE cause = 'maintenance'"),
@@ -392,13 +392,13 @@ def summarize(conn: sqlite3.Connection) -> dict:
         "affected_passengers_day1": q(affected.format("weather")),
         "affected_passengers_day2": q(affected.format("maintenance")),
         "seats_left_on_flights_not_cancelled": q(
-            "SELECT COALESCE(SUM(seats_available), 0) FROM flight WHERE status != 'cancelled' AND carrier = 'BDN'"),
+            "SELECT COALESCE(SUM(seats_available), 0) FROM flight WHERE status != 'cancelled' AND carrier = 'WPD'"),
     }
 
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", type=Path, default=ROOT / "data" / "bearden.sqlite")
+    ap.add_argument("--out", type=Path, default=ROOT / "data" / "wiredpanda.sqlite")
     ap.add_argument("--seed", type=int, default=SEED)
     args = ap.parse_args()
     summary = generate(args.out, args.seed)

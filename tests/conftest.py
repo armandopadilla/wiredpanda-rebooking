@@ -6,8 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-# Tests use their own working copy, never var/bearden.db
-os.environ["BEARDEN_DB"] = str(Path(tempfile.mkdtemp()) / "test.db")
+# Tests use their own working copy, never var/wiredpanda.db
+os.environ["WIREDPANDA_DB"] = str(Path(tempfile.mkdtemp()) / "test.db")
 
 import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402

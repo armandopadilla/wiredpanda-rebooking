@@ -1,4 +1,4 @@
-# BearDen Airlines rulebook.
+# WiredPanda Airline rulebook.
 # The numbers here must match BOOK_BIBLE.md section 5. The API enforces them (airline/services.py).
 
 fare_refunds:
@@ -7,7 +7,7 @@ fare_refunds:
   supervisor_approval_above: 2000
 
 goodwill_compensation:
-  # Vouchers or miles BearDen chooses to give. Limits are per passenger, cumulative.
+  # Vouchers or miles WiredPanda chooses to give. Limits are per passenger, cumulative.
   # "agent" is the AI agent acting on its own. "system" is automated runs.
   limits:
     agent:          {weather: 0,    controllable: 150}
@@ -35,7 +35,7 @@ rebooking:
     - fare_class
     - everyone_else
   options_in_order:
-    - next_bearden_flight
-    - partner_flight   # only if BearDen has no seat within partner_only_after_hours
+    - next_wiredpanda_flight
+    - partner_flight   # only if WiredPanda has no seat within partner_only_after_hours
     - fare_refund      # if the passenger declines
   partner_only_after_hours: 24

@@ -16,7 +16,7 @@ def first_alternative(client, seg, party):
         "origin": seg["origin"], "destination": seg["destination"],
         "after": seg["scheduled_departure"], "min_seats": party,
     }).json()["flights"]
-    return next(f for f in flights if f["carrier"] == "BDN")
+    return next(f for f in flights if f["carrier"] == "WPD")
 
 
 # ---------------------------------------------------------------- reads
@@ -55,7 +55,7 @@ def test_search_skips_cancelled_and_full_flights(client):
     assert flights
     assert all(f["status"] != "cancelled" and f["seats_available"] >= 4 for f in flights)
     carriers = [f["carrier"] for f in flights]
-    assert carriers == sorted(carriers, key=lambda c: c != "BDN")  # BearDen first
+    assert carriers == sorted(carriers, key=lambda c: c != "WPD")  # WiredPanda first
 
 
 # ---------------------------------------------------------------- rebooking
@@ -113,7 +113,7 @@ def test_no_seats_is_a_permanent_error(client):
         "code": "no_seats", "message": r.json()["error"]["message"], "retryable": False}
 
 
-def test_partner_flight_blocked_when_bearden_has_a_seat(client):
+def test_partner_flight_blocked_when_wiredpanda_has_a_seat(client):
     seg, _ = cancelled_segment(client, "WBROOK")  # DEN-PHX
     partner = next(f for f in client.get("/flights/search", params={
         "origin": "DEN", "destination": "PHX", "after": seg["scheduled_departure"]}).json()["flights"]

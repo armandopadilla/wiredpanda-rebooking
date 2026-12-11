@@ -1,8 +1,8 @@
 """SQLite storage.
 
 Two files:
-  data/bearden.sqlite  the starting snapshot, made by data/generate.py and committed to git
-  var/bearden.db       the working copy the API changes; /admin/reset copies the snapshot over it
+  data/wiredpanda.sqlite  the starting snapshot, made by data/generate.py and committed to git
+  var/wiredpanda.db       the working copy the API changes; /admin/reset copies the snapshot over it
 """
 
 from __future__ import annotations
@@ -14,8 +14,8 @@ from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SNAPSHOT = Path(os.environ.get("BEARDEN_SNAPSHOT", ROOT / "data" / "bearden.sqlite"))
-WORKING = Path(os.environ.get("BEARDEN_DB", ROOT / "var" / "bearden.db"))
+SNAPSHOT = Path(os.environ.get("WIREDPANDA_SNAPSHOT", ROOT / "data" / "wiredpanda.sqlite"))
+WORKING = Path(os.environ.get("WIREDPANDA_DB", ROOT / "var" / "wiredpanda.db"))
 
 SCHEMA = """
 CREATE TABLE airport (
@@ -31,9 +31,9 @@ CREATE TABLE aircraft (
 );
 
 CREATE TABLE flight (
-    id                  TEXT PRIMARY KEY,          -- e.g. BDN1234-2027-01-15
-    flight_number       TEXT NOT NULL,             -- e.g. BDN 1234
-    carrier             TEXT NOT NULL,             -- BDN or PTR (partner)
+    id                  TEXT PRIMARY KEY,          -- e.g. WPD1234-2027-01-15
+    flight_number       TEXT NOT NULL,             -- e.g. WPD 1234
+    carrier             TEXT NOT NULL,             -- WPD or PTR (partner)
     origin              TEXT NOT NULL REFERENCES airport(code),
     destination         TEXT NOT NULL REFERENCES airport(code),
     scheduled_departure TEXT NOT NULL,             -- ISO 8601, UTC

@@ -1,4 +1,4 @@
-# BearDen Airlines app + the book's agent stack. Exact pins (bible D7). pip freeze, Python 3.12, 2026-12-09.
+# WiredPanda Airline app + the book's agent stack. Exact pins (bible D7). pip freeze, Python 3.12, 2026-12-09.
 # Top-level packages: fastapi uvicorn pydantic pyyaml httpx pytest (app, ch 2);
 #                     langchain langgraph langchain-aws langsmith (agent, from ch 3).
 # Upgrading any pin needs a Decision log entry in the book bible and a rerun of every chapter's tests.

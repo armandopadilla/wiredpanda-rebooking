@@ -1,7 +1,7 @@
 """A structured response: the agent's answer as data our code can use, not just text.
 
 Start the API first (uvicorn api.main:app), then:
-Run: python -m examples.ch03_react_loop.step4_structured_response
+Run: python -m examples.ch03_react_loop.step5_structured_response
 """
 
 from typing import Literal

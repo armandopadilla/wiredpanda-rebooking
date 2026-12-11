@@ -1,4 +1,4 @@
-"""The BearDen rebooking agent, chapter 3: a ReAct loop with one read tool."""
+"""The WiredPanda rebooking agent, chapter 3: a ReAct loop with one read tool."""
 
 from langchain.agents import create_agent
 
@@ -20,9 +20,10 @@ def build_agent(model=None, response_format=None):
 def ask(agent, question: str, max_turns: int = MAX_TURNS) -> dict:
     """Run one question through the loop and return the final state.
 
-    LangGraph counts graph steps, not turns: each turn is two steps (the model, then the
-    tools). So 2 * max_turns allows max_turns model calls; if the last one still asks for
-    a tool, the run raises GraphRecursionError instead of answering.
+    LangGraph counts graph steps, not turns: here each turn is two steps (the model, then
+    the tools). So 2 * max_turns allows max_turns model calls; if the last one still asks
+    for a tool, the run raises GraphRecursionError instead of answering. Middleware adds
+    steps of its own, so with middleware use ModelCallLimitMiddleware instead (step 4).
     """
     return agent.invoke(
         {"messages": [{"role": "user", "content": question}]},

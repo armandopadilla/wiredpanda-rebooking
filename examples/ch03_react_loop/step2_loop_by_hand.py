@@ -11,7 +11,7 @@ from agent import config
 
 TOOLS = {"tools": [{"toolSpec": {
     "name": "get_reservation",
-    "description": "Look up one BearDen reservation by its 6-character record locator (PNR).",
+    "description": "Look up one WiredPanda reservation by its 6-character record locator (PNR).",
     "inputSchema": {"json": {"type": "object", "required": ["pnr"],
                              "properties": {"pnr": {"type": "string"}}}},
 }}]}
