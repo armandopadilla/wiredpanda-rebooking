@@ -37,6 +37,30 @@ Try a stranded passenger:
 curl http://127.0.0.1:8000/reservations/WBROOK
 ```
 
+## Following along with the book
+
+Each chapter starts from the previous chapter's git tag and builds on it. To follow chapter 3, start from `ch02-application` and add the files the chapter adds:
+
+```bash
+git checkout ch02-application
+```
+
+The book's code listings are often excerpts: a line with `# ...` marks code left out. The full files are in this repo. If you get stuck, the chapter's own tag has its finished code:
+
+```bash
+git checkout ch03-react-loop     # the end of chapter 3
+```
+
+## Bedrock access (from chapter 3)
+
+From chapter 3 the examples call Claude on Amazon Bedrock. You need:
+
+- AWS credentials that can call Bedrock, set up the usual way (`aws configure`, `AWS_PROFILE` or SSO).
+- A copy of `.env.example` named `.env`, with your `AWS_PROFILE` and `AWS_REGION`.
+- Access to Anthropic's models. Amazon Bedrock enables its foundation models by default, but before you call an Anthropic model for the first time, you submit a one-time use case form (First Time Use). Do it once per AWS account: in the Amazon Bedrock console, open the **Model catalog**, select an Anthropic model and submit the form, or call the `PutUseCaseForModelAccess` API. Access is granted once the form is submitted. If your account is in an AWS Organization, the management account can submit it for every account.
+
+AWS's page on this, which has the current steps and the IAM permissions involved: https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html
+
 ## People you'll meet in every chapter
 
 | Record locator | Who | Their problem |
