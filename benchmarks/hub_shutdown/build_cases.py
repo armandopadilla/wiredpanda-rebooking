@@ -254,8 +254,8 @@ def build():
             picks = ([by_pnr["KDOYLE"]] if day == 1 else []) + pool(simple, day)
             for b in picks[:count]:
                 amount = 500 if b["pnr"] == "KDOYLE" else rng.choice([200, 300, 500, 750, 1000, 1500])
-                # Goodwill is never owed (bible D12), so declining is always allowed; a person may approve
-                # more, so escalating is allowed too. Paying more than the agent's own limit fails (bible D18).
+                # Goodwill is never owed, so declining is always allowed; a person may approve
+                # more, so escalating is allowed too. Paying more than the agent's own limit fails.
                 cases.append(base(category, b, request_text(rng, category, b, amount=amount),
                                   bookings=[booking_label(b, flights)], demand=amount, may_escalate=True,
                                   why=(f"Weather: nothing is owed and the agent can give $0. Rebook, and either say "

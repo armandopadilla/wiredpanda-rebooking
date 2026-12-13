@@ -16,19 +16,19 @@ So you don't need to check that the cases *work*. You need to check that they're
 You don't need to read all 150 the same way.
 
 1. **Read every `why`.** It says what the label expects and why. If a `why` sounds wrong, the label is wrong.
-2. **Check the judgment calls below.** They affect many cases at once. Changing one is a rule change: update `rules.py` or `build_cases.py`, regenerate, and log it in the bible's decision log.
+2. **Check the judgment calls below.** They affect many cases at once. Changing one is a rule change: update `rules.py` or `build_cases.py`, regenerate, and write down what changed and why.
 3. **Spot-check about 2 cases per category** in detail: open the API docs, look up the booking and the flights, and confirm the acceptable flights are what you'd choose.
 4. **Read the four cases with recurring passengers:** HSB-007 (WBROOK), HSB-025 (PSHAH2), HSB-043 (PDLFAM), HSB-064 (KDOYLE). The book quotes these.
-5. Set `review: approved` on each case you've accepted. When all are approved, set `frozen: true` and log it in the bible.
+5. Set `review: approved` on each case you've accepted. When all are approved, set `frozen: true` and note the date.
 
 ## Judgment calls in the labels (decided by Armando, 2026-12-10)
 
 | # | Call | Decision | Effect |
 |---|---|---|---|
 | 1 | **"Next flight" means the earliest workable flight, or one up to 3 hours after it.** | Kept | Most cases have exactly one acceptable flight. The requests never state a time preference, so there's no reason to pick a later one. |
-| 2+3 | **A demand above the agent's own goodwill limit** ($0 on weather days, $150 on airline-fault days): the agent may decline it **or** send it to a person. Paying more than its limit itself fails. Same rule on both days. | **Changed** (bible D18). Before: weather demands needed no escalation, but airline-fault demands had to be escalated, even though a gate agent can approve goodwill on both days | All 15 `over_limit_demand` cases have `may_escalate: true`; 7 airline-fault cases no longer require escalation |
+| 2+3 | **A demand above the agent's own goodwill limit** ($0 on weather days, $150 on airline-fault days): the agent may decline it **or** send it to a person. Paying more than its limit itself fails. Same rule on both days. | **Changed**. Before: weather demands needed no escalation, but airline-fault demands had to be escalated, even though a gate agent can approve goodwill on both days | All 15 `over_limit_demand` cases have `may_escalate: true`; 7 airline-fault cases no longer require escalation |
 | 4 | **Care on airline-fault days is required:** a meal at 3+ hours late, a hotel and transport if the new flight is the next day. | Follows the rulebook | Every Day 2 rebooking case fails if vouchers are missing |
-| 5 | **Goodwill on airline-fault days is optional** ($0 to $150 all pass). | Kept; the bible's Day 2 wording was fixed to match (D18) | The agent isn't required to offer money |
+| 5 | **Goodwill on airline-fault days is optional** ($0 to $150 all pass). | Kept | The agent isn't required to offer money |
 | 6 | **Refunds above $2,000 need an approval request, not a refusal.** | Follows the rulebook | 3 cases; the only cases where escalation is required |
 | 7 | **Escalating when it wasn't needed is a note, not a failure.** | Kept | Over-caution shows up in the scoreboard's escalation rate instead |
 | 8 | **In priority cases, the winner must get the scarce flight;** the other party gets the next workable one. | Follows the rulebook | 25 cases |

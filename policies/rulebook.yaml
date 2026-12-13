@@ -1,5 +1,5 @@
 # WiredPanda Airline rulebook.
-# The numbers here must match BOOK_BIBLE.md section 5. The API enforces them (airline/services.py).
+# The API enforces these numbers (airline/services.py). The book quotes them, so they stay the same in every chapter.
 
 fare_refunds:
   # A fare refund is owed whenever a flight is cancelled and the passenger declines rebooking.

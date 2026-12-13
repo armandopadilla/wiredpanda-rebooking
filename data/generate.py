@@ -5,7 +5,7 @@ Seeded, so every reader gets exactly the same flights, passengers and bookings.
     python data/generate.py              # writes data/wiredpanda.sqlite
     python data/generate.py --out x.db   # somewhere else
 
-The story (BOOK_BIBLE.md section 5):
+The story:
   Day 1, Fri 2027-01-15: a blizzard closes DEN 10:00-16:00 local. Weather: not controllable.
   Day 2, Sat 2027-01-16: a maintenance problem grounds 10 aircraft. Controllable.
   Day 3, Sun 2027-01-17: a normal day, so there are seats to rebook onto.
@@ -245,7 +245,7 @@ class Builder:
         return self.find("DEN", "JFK", "2027-01-16", pair=1)
 
     def add_recurring_passengers(self) -> None:
-        """The four people every chapter uses (bible section 5), with fixed PNRs."""
+        """The four people every chapter uses, with fixed PNRs."""
         find = self.find
         day1 = "2027-01-15"
 

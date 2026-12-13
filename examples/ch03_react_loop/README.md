@@ -13,7 +13,7 @@ Five small steps, from one model call to an agent that returns data and knows wh
 ## Before you run them
 
 1. AWS credentials that can call Bedrock, and access to Claude Sonnet 5.5 in your account.
-2. Copy `.env.example` to `.env`, fill it in, and load it (`set -a; source .env; set +a`).
+2. Copy `.env.example` to `.env`, set `AWS_REGION` (and `AWS_PROFILE` only if you use a named profile), and load it (`set -a; source .env; set +a`). Credentials stay in your AWS setup, not in `.env`.
 3. Steps 2 to 5 need the API running in another terminal: `uvicorn api.main:app`.
 
 Run each step from the repo root, for example:

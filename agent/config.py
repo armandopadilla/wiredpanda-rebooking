@@ -3,7 +3,7 @@
 import os
 
 # Claude Sonnet 5.5 through the global inference profile. In most US Regions the bare
-# model ID (anthropic.claude-sonnet-5-5) isn't offered, so the ID needs a prefix (bible, section 7).
+# model ID (anthropic.claude-sonnet-5-5) isn't offered, so the ID needs a prefix.
 DEFAULT_MODEL_ID = "global.anthropic.claude-sonnet-5-5"
 
 

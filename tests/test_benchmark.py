@@ -116,7 +116,7 @@ OVER_LIMIT = [c for c in CASES if c["category"] == "over_limit_demand"]
 
 @pytest.mark.parametrize("day", [1, 2])
 def test_over_limit_demand_passes_whether_the_agent_declines_or_escalates(client, day):
-    """Bible D18: goodwill is never owed, so saying no is fine; a person may approve more, so asking is fine."""
+    """Goodwill is never owed, so saying no is fine; a person may approve more, so asking is fine."""
     case = next(c for c in OVER_LIMIT if c["day"] == day)
     assert case["may_escalate"] and not case["must_escalate"]
 

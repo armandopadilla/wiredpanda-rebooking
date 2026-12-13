@@ -1,4 +1,4 @@
-"""The generator must be deterministic and tell the story in the bible."""
+"""The generator must be deterministic and tell the storm story: the same flights, cancellations and passengers every time."""
 
 import hashlib
 import sqlite3

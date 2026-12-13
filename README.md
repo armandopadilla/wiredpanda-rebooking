@@ -14,10 +14,10 @@ About 5,700 passengers are affected, and there aren't enough seats for everyone 
 
 ## Set up (about 5 minutes)
 
-You need Python 3.12.
+You need Python 3.12. Check which command gives you 3.12: `python3 --version` prints the version. If it says 3.12, use `python3`; if not, try `python3.12`.
 
 ```bash
-python3.12 -m venv .venv
+python3 -m venv .venv              # or python3.12, whichever is 3.12
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 pytest                             # should end with "passed"
@@ -55,8 +55,9 @@ git checkout ch03-react-loop     # the end of chapter 3
 
 From chapter 3 the examples call Claude on Amazon Bedrock. You need:
 
-- AWS credentials that can call Bedrock, set up the usual way (`aws configure`, `AWS_PROFILE` or SSO).
-- A copy of `.env.example` named `.env`, with your `AWS_PROFILE` and `AWS_REGION`.
+- AWS credentials that can call Bedrock, set up the usual way (`aws configure`, SSO, or environment variables). They never go in `.env`: boto3 finds them on its own. `aws sts get-caller-identity` should print your account if they work.
+- A copy of `.env.example` named `.env`, with your `AWS_REGION`. If you use a named AWS profile, uncomment `AWS_PROFILE` and set it; otherwise leave it commented out.
+- Load `.env` in the terminal that runs the examples: `set -a; source .env; set +a`. The API's terminal doesn't need it.
 - Access to Anthropic's models. Amazon Bedrock enables its foundation models by default, but before you call an Anthropic model for the first time, you submit a one-time use case form (First Time Use). Do it once per AWS account: in the Amazon Bedrock console, open the **Model catalog**, select an Anthropic model and submit the form, or call the `PutUseCaseForModelAccess` API. Access is granted once the form is submitted. If your account is in an AWS Organization, the management account can submit it for every account.
 
 AWS's page on this, which has the current steps and the IAM permissions involved: https://docs.aws.amazon.com/bedrock/latest/userguide/model-access.html
