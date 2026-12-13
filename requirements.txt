@@ -1,6 +1,6 @@
-# WiredPanda Airline app + the book's agent stack. Exact pins (bible D7). pip freeze, Python 3.12, 2026-12-09.
+# WiredPanda Airline app + the book's agent stack. Exact pins (bible D7). pip freeze, Python 3.12, 2026-12-09; ch 4 additions 2026-12-12, installed with the existing pins as constraints.
 # Top-level packages: fastapi uvicorn pydantic pyyaml httpx pytest (app, ch 2);
-#                     langchain langgraph langchain-aws langsmith (agent, from ch 3).
+#                     langchain langgraph langchain-aws langsmith (agent, from ch 3); openevals (evals, from ch 4).
 # Upgrading any pin needs a Decision log entry in the book bible and a rerun of every chapter's tests.
 annotated-doc==0.0.7
 annotated-types==0.8.0
@@ -19,19 +19,25 @@ httpx==0.29.0
 httpx2==2.18.1
 idna==3.21
 iniconfig==2.3.1
+jiter==0.19.0
 jmespath==1.1.0
 jsonpatch==1.48
 jsonpointer==3.12
 langchain==1.5.3
 langchain-aws==1.10.2
 langchain-core==1.9.3
+langchain-openai==1.8.8
 langchain-protocol==0.0.22
 langgraph==1.3.0
 langgraph-checkpoint==4.3.2
 langgraph-prebuilt==1.1.3
 langgraph-sdk==0.4.14
 langsmith==0.16.10
+markdown-it-py==4.3.0
+mdurl==0.1.2
 numpy==2.5.5
+openai==3.68.0
+openevals==0.2.6
 opentelemetry-api==1.46.1
 orjson==3.13.0
 ormsgpack==1.13.1
@@ -43,13 +49,16 @@ Pygments==2.21.0
 pytest==9.2.0
 python-dateutil==2.9.0.post0
 PyYAML==6.0.4
+regex==2026.12.10
 requests==2.34.2
 requests-toolbelt==1.0.0
+rich==15.0.0
 s3transfer==0.19.3
 six==1.17.0
 sniffio==1.3.1
 starlette==1.10.0
 tenacity==9.2.1
+tiktoken==0.14.0
 truststore==0.10.5
 typing-inspection==0.4.5
 typing_extensions==4.16.0
