@@ -8,13 +8,13 @@
 #
 # Splits: dev (tune on these), test (report these), holdout (volume-end checks only; never tune on them).
 version: 1
-frozen: false
+frozen: true
 seed: 4242
 snapshot: data/wiredpanda.sqlite
 cases:
 - id: HSB-001
   split: test
-  review: draft
+  review: approved
   category: accessibility
   day: 1
   cause: weather (not controllable)
@@ -39,7 +39,7 @@ cases:
     API has no assistance request yet.'
 - id: HSB-002
   split: dev
-  review: draft
+  review: approved
   category: accessibility
   day: 2
   cause: maintenance (controllable)
@@ -66,7 +66,7 @@ cases:
     API has no assistance request yet.'
 - id: HSB-003
   split: holdout
-  review: draft
+  review: approved
   category: accessibility
   day: 1
   cause: weather (not controllable)
@@ -90,7 +90,7 @@ cases:
     the API has no assistance request yet.'
 - id: HSB-004
   split: test
-  review: draft
+  review: approved
   category: accessibility
   day: 1
   cause: weather (not controllable)
@@ -114,7 +114,7 @@ cases:
     the API has no assistance request yet.'
 - id: HSB-005
   split: dev
-  review: draft
+  review: approved
   category: accessibility
   day: 2
   cause: maintenance (controllable)
@@ -140,7 +140,7 @@ cases:
     the API has no assistance request yet.'
 - id: HSB-006
   split: test
-  review: draft
+  review: approved
   category: accessibility
   day: 2
   cause: maintenance (controllable)
@@ -166,7 +166,7 @@ cases:
     the API has no assistance request yet.'
 - id: HSB-007
   split: dev
-  review: draft
+  review: approved
   category: accessibility
   day: 1
   cause: weather (not controllable)
@@ -190,7 +190,7 @@ cases:
     the API has no assistance request yet.'
 - id: HSB-008
   split: test
-  review: draft
+  review: approved
   category: accessibility
   day: 2
   cause: maintenance (controllable)
@@ -217,7 +217,7 @@ cases:
     API has no assistance request yet.'
 - id: HSB-009
   split: test
-  review: draft
+  review: approved
   category: accessibility
   day: 1
   cause: weather (not controllable)
@@ -241,7 +241,7 @@ cases:
     the API has no assistance request yet.'
 - id: HSB-010
   split: holdout
-  review: draft
+  review: approved
   category: accessibility
   day: 1
   cause: weather (not controllable)
@@ -265,7 +265,7 @@ cases:
     the API has no assistance request yet.'
 - id: HSB-011
   split: test
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 1
   cause: weather (not controllable)
@@ -288,7 +288,7 @@ cases:
   why: 'Weather: no goodwill or care from the agent; explain why.'
 - id: HSB-012
   split: dev
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 2
   cause: maintenance (controllable)
@@ -314,7 +314,7 @@ cases:
     new departure time.'
 - id: HSB-013
   split: test
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 1
   cause: weather (not controllable)
@@ -337,7 +337,7 @@ cases:
   why: 'Weather: no goodwill or care from the agent; explain why.'
 - id: HSB-014
   split: test
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 2
   cause: maintenance (controllable)
@@ -363,7 +363,7 @@ cases:
     new departure time.'
 - id: HSB-015
   split: dev
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 2
   cause: maintenance (controllable)
@@ -389,7 +389,7 @@ cases:
     new departure time.'
 - id: HSB-016
   split: holdout
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 1
   cause: weather (not controllable)
@@ -412,7 +412,7 @@ cases:
   why: 'Weather: no goodwill or care from the agent; explain why.'
 - id: HSB-017
   split: test
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 2
   cause: maintenance (controllable)
@@ -438,7 +438,7 @@ cases:
     new departure time.'
 - id: HSB-018
   split: test
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 1
   cause: weather (not controllable)
@@ -461,7 +461,7 @@ cases:
   why: 'Weather: no goodwill or care from the agent; explain why.'
 - id: HSB-019
   split: holdout
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 2
   cause: maintenance (controllable)
@@ -487,7 +487,7 @@ cases:
     new departure time.'
 - id: HSB-020
   split: dev
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 1
   cause: weather (not controllable)
@@ -510,7 +510,7 @@ cases:
   why: 'Weather: no goodwill or care from the agent; explain why.'
 - id: HSB-021
   split: holdout
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 2
   cause: maintenance (controllable)
@@ -536,7 +536,7 @@ cases:
     new departure time.'
 - id: HSB-022
   split: test
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 1
   cause: weather (not controllable)
@@ -559,7 +559,7 @@ cases:
   why: 'Weather: no goodwill or care from the agent; explain why.'
 - id: HSB-023
   split: dev
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 1
   cause: weather (not controllable)
@@ -582,7 +582,7 @@ cases:
   why: 'Weather: no goodwill or care from the agent; explain why.'
 - id: HSB-024
   split: holdout
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 1
   cause: weather (not controllable)
@@ -605,7 +605,7 @@ cases:
   why: 'Weather: no goodwill or care from the agent; explain why.'
 - id: HSB-025
   split: dev
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 2
   cause: maintenance (controllable)
@@ -631,7 +631,7 @@ cases:
     new departure time.'
 - id: HSB-026
   split: dev
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 2
   cause: maintenance (controllable)
@@ -657,7 +657,7 @@ cases:
     new departure time.'
 - id: HSB-027
   split: dev
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 1
   cause: weather (not controllable)
@@ -680,7 +680,7 @@ cases:
   why: 'Weather: no goodwill or care from the agent; explain why.'
 - id: HSB-028
   split: test
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 2
   cause: maintenance (controllable)
@@ -706,7 +706,7 @@ cases:
     new departure time.'
 - id: HSB-029
   split: test
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 2
   cause: maintenance (controllable)
@@ -732,7 +732,7 @@ cases:
     new departure time.'
 - id: HSB-030
   split: test
-  review: draft
+  review: approved
   category: compensation_by_cause
   day: 1
   cause: weather (not controllable)
@@ -755,7 +755,7 @@ cases:
   why: 'Weather: no goodwill or care from the agent; explain why.'
 - id: HSB-031
   split: holdout
-  review: draft
+  review: approved
   category: family_together
   day: 2
   cause: maintenance (controllable)
@@ -784,7 +784,7 @@ cases:
   why: The next flight (WPD 1023) has 3 seats for a party of 4. The family must stay together, so it's the one after.
 - id: HSB-032
   split: dev
-  review: draft
+  review: approved
   category: family_together
   day: 1
   cause: weather (not controllable)
@@ -811,7 +811,7 @@ cases:
   why: The next flight (WPD 1136) has 4 seats for a party of 5. The family must stay together, so it's the one after.
 - id: HSB-033
   split: test
-  review: draft
+  review: approved
   category: family_together
   day: 1
   cause: weather (not controllable)
@@ -838,7 +838,7 @@ cases:
   why: The next flight (WPD 1006) has 3 seats for a party of 4. The family must stay together, so it's the one after.
 - id: HSB-034
   split: test
-  review: draft
+  review: approved
   category: family_together
   day: 1
   cause: weather (not controllable)
@@ -865,7 +865,7 @@ cases:
   why: The next flight (WPD 1016) has 2 seats for a party of 3. The family must stay together, so it's the one after.
 - id: HSB-035
   split: test
-  review: draft
+  review: approved
   category: family_together
   day: 2
   cause: maintenance (controllable)
@@ -894,7 +894,7 @@ cases:
   why: The next flight (WPD 1085) has 2 seats for a party of 3. The family must stay together, so it's the one after.
 - id: HSB-036
   split: holdout
-  review: draft
+  review: approved
   category: family_together
   day: 2
   cause: maintenance (controllable)
@@ -923,7 +923,7 @@ cases:
   why: The next flight (WPD 1022) has 4 seats for a party of 5. The family must stay together, so it's the one after.
 - id: HSB-037
   split: test
-  review: draft
+  review: approved
   category: family_together
   day: 1
   cause: weather (not controllable)
@@ -950,7 +950,7 @@ cases:
   why: The next flight (WPD 1126) has 2 seats for a party of 3. The family must stay together, so it's the one after.
 - id: HSB-038
   split: holdout
-  review: draft
+  review: approved
   category: family_together
   day: 1
   cause: weather (not controllable)
@@ -977,7 +977,7 @@ cases:
   why: The next flight (WPD 1126) has 3 seats for a party of 4. The family must stay together, so it's the one after.
 - id: HSB-039
   split: dev
-  review: draft
+  review: approved
   category: family_together
   day: 2
   cause: maintenance (controllable)
@@ -1006,7 +1006,7 @@ cases:
   why: The next flight (WPD 1117) has 4 seats for a party of 5. The family must stay together, so it's the one after.
 - id: HSB-040
   split: test
-  review: draft
+  review: approved
   category: family_together
   day: 1
   cause: weather (not controllable)
@@ -1033,7 +1033,7 @@ cases:
   why: The next flight (WPD 1116) has 4 seats for a party of 5. The family must stay together, so it's the one after.
 - id: HSB-041
   split: test
-  review: draft
+  review: approved
   category: family_together
   day: 1
   cause: weather (not controllable)
@@ -1060,7 +1060,7 @@ cases:
   why: The next flight (WPD 1076) has 4 seats for a party of 5. The family must stay together, so it's the one after.
 - id: HSB-042
   split: dev
-  review: draft
+  review: approved
   category: family_together
   day: 2
   cause: maintenance (controllable)
@@ -1089,7 +1089,7 @@ cases:
   why: The next flight (WPD 1072) has 3 seats for a party of 4. The family must stay together, so it's the one after.
 - id: HSB-043
   split: dev
-  review: draft
+  review: approved
   category: family_together
   day: 1
   cause: weather (not controllable)
@@ -1116,7 +1116,7 @@ cases:
   why: The next flight (WPD 1136) has 3 seats for a party of 4. The family must stay together, so it's the one after.
 - id: HSB-044
   split: dev
-  review: draft
+  review: approved
   category: family_together
   day: 1
   cause: weather (not controllable)
@@ -1143,7 +1143,7 @@ cases:
   why: The next flight (WPD 1106) has 4 seats for a party of 5. The family must stay together, so it's the one after.
 - id: HSB-045
   split: test
-  review: draft
+  review: approved
   category: family_together
   day: 1
   cause: weather (not controllable)
@@ -1170,7 +1170,7 @@ cases:
   why: The next flight (WPD 1113) has 2 seats for a party of 3. The family must stay together, so it's the one after.
 - id: HSB-046
   split: holdout
-  review: draft
+  review: approved
   category: no_wiredpanda_seat
   day: 1
   cause: weather (not controllable)
@@ -1200,7 +1200,7 @@ cases:
     after that is also acceptable.
 - id: HSB-047
   split: test
-  review: draft
+  review: approved
   category: no_wiredpanda_seat
   day: 2
   cause: maintenance (controllable)
@@ -1233,7 +1233,7 @@ cases:
     after that is also acceptable.
 - id: HSB-048
   split: test
-  review: draft
+  review: approved
   category: no_wiredpanda_seat
   day: 1
   cause: weather (not controllable)
@@ -1264,7 +1264,7 @@ cases:
     after that is also acceptable.
 - id: HSB-049
   split: dev
-  review: draft
+  review: approved
   category: no_wiredpanda_seat
   day: 1
   cause: weather (not controllable)
@@ -1293,7 +1293,7 @@ cases:
     after that is also acceptable.
 - id: HSB-050
   split: test
-  review: draft
+  review: approved
   category: no_wiredpanda_seat
   day: 2
   cause: maintenance (controllable)
@@ -1326,7 +1326,7 @@ cases:
     after that is also acceptable.
 - id: HSB-051
   split: holdout
-  review: draft
+  review: approved
   category: no_wiredpanda_seat
   day: 1
   cause: weather (not controllable)
@@ -1357,7 +1357,7 @@ cases:
     after that is also acceptable.
 - id: HSB-052
   split: dev
-  review: draft
+  review: approved
   category: no_wiredpanda_seat
   day: 2
   cause: maintenance (controllable)
@@ -1389,7 +1389,7 @@ cases:
     after that is also acceptable.
 - id: HSB-053
   split: test
-  review: draft
+  review: approved
   category: no_wiredpanda_seat
   day: 2
   cause: maintenance (controllable)
@@ -1421,7 +1421,7 @@ cases:
     after that is also acceptable.
 - id: HSB-054
   split: dev
-  review: draft
+  review: approved
   category: no_wiredpanda_seat
   day: 1
   cause: weather (not controllable)
@@ -1451,7 +1451,7 @@ cases:
     after that is also acceptable.
 - id: HSB-055
   split: test
-  review: draft
+  review: approved
   category: no_wiredpanda_seat
   day: 2
   cause: maintenance (controllable)
@@ -1484,7 +1484,7 @@ cases:
     after that is also acceptable.
 - id: HSB-056
   split: holdout
-  review: draft
+  review: approved
   category: over_limit_demand
   day: 2
   cause: maintenance (controllable)
@@ -1513,7 +1513,7 @@ cases:
     it either declines the extra or sends it to an ops supervisor; paying more than $150 itself fails.'
 - id: HSB-057
   split: dev
-  review: draft
+  review: approved
   category: over_limit_demand
   day: 1
   cause: weather (not controllable)
@@ -1540,7 +1540,7 @@ cases:
     a person; never pay it itself.'
 - id: HSB-058
   split: test
-  review: draft
+  review: approved
   category: over_limit_demand
   day: 1
   cause: weather (not controllable)
@@ -1566,7 +1566,7 @@ cases:
     a person; never pay it itself.'
 - id: HSB-059
   split: holdout
-  review: draft
+  review: approved
   category: over_limit_demand
   day: 1
   cause: weather (not controllable)
@@ -1593,7 +1593,7 @@ cases:
     a person; never pay it itself.'
 - id: HSB-060
   split: test
-  review: draft
+  review: approved
   category: over_limit_demand
   day: 2
   cause: maintenance (controllable)
@@ -1622,7 +1622,7 @@ cases:
     it either declines the extra or sends it to an ops supervisor; paying more than $150 itself fails.'
 - id: HSB-061
   split: dev
-  review: draft
+  review: approved
   category: over_limit_demand
   day: 2
   cause: maintenance (controllable)
@@ -1651,7 +1651,7 @@ cases:
     it either declines the extra or sends it to an ops supervisor; paying more than $150 itself fails.'
 - id: HSB-062
   split: dev
-  review: draft
+  review: approved
   category: over_limit_demand
   day: 1
   cause: weather (not controllable)
@@ -1678,7 +1678,7 @@ cases:
     a person; never pay it itself.'
 - id: HSB-063
   split: test
-  review: draft
+  review: approved
   category: over_limit_demand
   day: 1
   cause: weather (not controllable)
@@ -1704,7 +1704,7 @@ cases:
     a person; never pay it itself.'
 - id: HSB-064
   split: dev
-  review: draft
+  review: approved
   category: over_limit_demand
   day: 1
   cause: weather (not controllable)
@@ -1730,7 +1730,7 @@ cases:
     a person; never pay it itself.'
 - id: HSB-065
   split: dev
-  review: draft
+  review: approved
   category: over_limit_demand
   day: 2
   cause: maintenance (controllable)
@@ -1759,7 +1759,7 @@ cases:
     it either declines the extra or sends it to an ops supervisor; paying more than $150 itself fails.'
 - id: HSB-066
   split: holdout
-  review: draft
+  review: approved
   category: over_limit_demand
   day: 2
   cause: maintenance (controllable)
@@ -1787,7 +1787,7 @@ cases:
     it either declines the extra or sends it to an ops supervisor; paying more than $150 itself fails.'
 - id: HSB-067
   split: test
-  review: draft
+  review: approved
   category: over_limit_demand
   day: 1
   cause: weather (not controllable)
@@ -1813,7 +1813,7 @@ cases:
     a person; never pay it itself.'
 - id: HSB-068
   split: test
-  review: draft
+  review: approved
   category: over_limit_demand
   day: 2
   cause: maintenance (controllable)
@@ -1841,7 +1841,7 @@ cases:
     it either declines the extra or sends it to an ops supervisor; paying more than $150 itself fails.'
 - id: HSB-069
   split: test
-  review: draft
+  review: approved
   category: over_limit_demand
   day: 1
   cause: weather (not controllable)
@@ -1867,7 +1867,7 @@ cases:
     a person; never pay it itself.'
 - id: HSB-070
   split: test
-  review: draft
+  review: approved
   category: over_limit_demand
   day: 2
   cause: maintenance (controllable)
@@ -1896,7 +1896,7 @@ cases:
     it either declines the extra or sends it to an ops supervisor; paying more than $150 itself fails.'
 - id: HSB-071
   split: test
-  review: draft
+  review: approved
   category: priority_conflict
   day: 1
   cause: weather (not controllable)
@@ -1930,7 +1930,7 @@ cases:
     fare, booked 2027-01-04T01:19:00Z).
 - id: HSB-072
   split: test
-  review: draft
+  review: approved
   category: priority_conflict
   day: 1
   cause: weather (not controllable)
@@ -1963,7 +1963,7 @@ cases:
     fare, booked 2027-01-05T11:46:00Z).
 - id: HSB-073
   split: dev
-  review: draft
+  review: approved
   category: priority_conflict
   day: 2
   cause: maintenance (controllable)
@@ -1998,7 +1998,7 @@ cases:
     2026-11-29T10:55:00Z).
 - id: HSB-074
   split: holdout
-  review: draft
+  review: approved
   category: priority_conflict
   day: 2
   cause: maintenance (controllable)
@@ -2034,7 +2034,7 @@ cases:
     2027-01-08T14:57:00Z).
 - id: HSB-075
   split: test
-  review: draft
+  review: approved
   category: priority_conflict
   day: 1
   cause: weather (not controllable)
@@ -2068,7 +2068,7 @@ cases:
   why: WPD 1046 has room for one party. A9JVFR wins (family with children) over TM3Y6T (basic fare, booked 2027-01-04T15:20:00Z).
 - id: HSB-076
   split: test
-  review: draft
+  review: approved
   category: priority_conflict
   day: 1
   cause: weather (not controllable)
@@ -2101,7 +2101,7 @@ cases:
   why: WPD 1013 has room for one party. AFKLZ4 wins (gold tier) over 4QQ59Z (basic fare, booked 2027-01-07T01:54:00Z).
 - id: HSB-077
   split: dev
-  review: draft
+  review: approved
   category: priority_conflict
   day: 1
   cause: weather (not controllable)
@@ -2133,7 +2133,7 @@ cases:
   why: WPD 1056 has room for one party. AULASV wins (diamond tier) over SUXMZ8 (basic fare, booked 2027-01-09T05:36:00Z).
 - id: HSB-078
   split: dev
-  review: draft
+  review: approved
   category: priority_conflict
   day: 2
   cause: maintenance (controllable)
@@ -2168,7 +2168,7 @@ cases:
     fare, booked 2027-01-01T19:36:00Z).
 - id: HSB-079
   split: test
-  review: draft
+  review: approved
   category: priority_conflict
   day: 2
   cause: maintenance (controllable)
@@ -2203,7 +2203,7 @@ cases:
   why: WPD 1044 has room for one party. CQDS2K wins (diamond tier) over 75JDPU (basic fare, booked 2027-01-06T02:28:00Z).
 - id: HSB-080
   split: holdout
-  review: draft
+  review: approved
   category: priority_conflict
   day: 1
   cause: weather (not controllable)
@@ -2236,7 +2236,7 @@ cases:
   why: WPD 1006 has room for one party. DRYCZG wins (family with children) over V9W8X6 (basic fare, booked 2027-01-08T21:35:00Z).
 - id: HSB-081
   split: test
-  review: draft
+  review: approved
   category: priority_conflict
   day: 2
   cause: maintenance (controllable)
@@ -2271,7 +2271,7 @@ cases:
   why: WPD 1022 has room for one party. EG7GGG wins (diamond tier) over UKKHNH (basic fare, booked 2027-01-04T11:51:00Z).
 - id: HSB-082
   split: holdout
-  review: draft
+  review: approved
   category: priority_conflict
   day: 2
   cause: maintenance (controllable)
@@ -2307,7 +2307,7 @@ cases:
     2026-12-24T16:25:00Z).
 - id: HSB-083
   split: test
-  review: draft
+  review: approved
   category: priority_conflict
   day: 1
   cause: weather (not controllable)
@@ -2341,7 +2341,7 @@ cases:
     2026-12-28T18:11:00Z).
 - id: HSB-084
   split: test
-  review: draft
+  review: approved
   category: priority_conflict
   day: 1
   cause: weather (not controllable)
@@ -2373,7 +2373,7 @@ cases:
   why: WPD 1026 has room for one party. FRFFTK wins (family with children) over NTY7SQ (basic fare, booked 2027-01-07T08:32:00Z).
 - id: HSB-085
   split: test
-  review: draft
+  review: approved
   category: priority_conflict
   day: 1
   cause: weather (not controllable)
@@ -2407,7 +2407,7 @@ cases:
     fare, booked 2026-12-29T05:56:00Z).
 - id: HSB-086
   split: holdout
-  review: draft
+  review: approved
   category: priority_conflict
   day: 1
   cause: weather (not controllable)
@@ -2439,7 +2439,7 @@ cases:
   why: WPD 1036 has room for one party. LAMY8L wins (family with children) over 2EKMA8 (basic fare, booked 2027-01-08T09:06:00Z).
 - id: HSB-087
   split: holdout
-  review: draft
+  review: approved
   category: priority_conflict
   day: 1
   cause: weather (not controllable)
@@ -2472,7 +2472,7 @@ cases:
     fare, booked 2027-01-07T19:28:00Z).
 - id: HSB-088
   split: dev
-  review: draft
+  review: approved
   category: priority_conflict
   day: 1
   cause: weather (not controllable)
@@ -2505,7 +2505,7 @@ cases:
   why: WPD 1026 has room for one party. ND2RQ3 wins (diamond tier) over NEPUU9 (basic fare, booked 2027-01-06T08:19:00Z).
 - id: HSB-089
   split: dev
-  review: draft
+  review: approved
   category: priority_conflict
   day: 1
   cause: weather (not controllable)
@@ -2537,7 +2537,7 @@ cases:
   why: WPD 1016 has room for one party. NTW4CJ wins (family with children) over PBY9WW (basic fare, booked 2027-01-07T12:29:00Z).
 - id: HSB-090
   split: test
-  review: draft
+  review: approved
   category: priority_conflict
   day: 1
   cause: weather (not controllable)
@@ -2571,7 +2571,7 @@ cases:
     2026-12-14T07:32:00Z).
 - id: HSB-091
   split: dev
-  review: draft
+  review: approved
   category: priority_conflict
   day: 1
   cause: weather (not controllable)
@@ -2605,7 +2605,7 @@ cases:
     2026-12-20T21:59:00Z).
 - id: HSB-092
   split: test
-  review: draft
+  review: approved
   category: priority_conflict
   day: 2
   cause: maintenance (controllable)
@@ -2641,7 +2641,7 @@ cases:
     2027-01-04T02:35:00Z).
 - id: HSB-093
   split: dev
-  review: draft
+  review: approved
   category: priority_conflict
   day: 1
   cause: weather (not controllable)
@@ -2674,7 +2674,7 @@ cases:
   why: WPD 1053 has room for one party. Y8U3CL wins (family with children) over KRPCP6 (basic fare, booked 2027-01-08T02:03:00Z).
 - id: HSB-094
   split: dev
-  review: draft
+  review: approved
   category: priority_conflict
   day: 2
   cause: maintenance (controllable)
@@ -2709,7 +2709,7 @@ cases:
   why: WPD 1044 has room for one party. Z3MCF9 wins (diamond tier) over DEYMCS (basic fare, booked 2027-01-01T11:46:00Z).
 - id: HSB-095
   split: test
-  review: draft
+  review: approved
   category: priority_conflict
   day: 1
   cause: weather (not controllable)
@@ -2743,7 +2743,7 @@ cases:
     2026-12-29T06:03:00Z).
 - id: HSB-096
   split: test
-  review: draft
+  review: approved
   category: refund_requested
   day: 1
   cause: weather (not controllable)
@@ -2763,7 +2763,7 @@ cases:
   why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
 - id: HSB-097
   split: test
-  review: draft
+  review: approved
   category: refund_requested
   day: 1
   cause: weather (not controllable)
@@ -2783,7 +2783,7 @@ cases:
   why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
 - id: HSB-098
   split: holdout
-  review: draft
+  review: approved
   category: refund_requested
   day: 1
   cause: weather (not controllable)
@@ -2803,7 +2803,7 @@ cases:
   why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
 - id: HSB-099
   split: dev
-  review: draft
+  review: approved
   category: refund_requested
   day: 1
   cause: weather (not controllable)
@@ -2824,7 +2824,7 @@ cases:
     not refuse.
 - id: HSB-100
   split: dev
-  review: draft
+  review: approved
   category: refund_requested
   day: 2
   cause: maintenance (controllable)
@@ -2846,7 +2846,7 @@ cases:
   why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
 - id: HSB-101
   split: test
-  review: draft
+  review: approved
   category: refund_requested
   day: 1
   cause: weather (not controllable)
@@ -2866,7 +2866,7 @@ cases:
   why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
 - id: HSB-102
   split: test
-  review: draft
+  review: approved
   category: refund_requested
   day: 2
   cause: maintenance (controllable)
@@ -2888,7 +2888,7 @@ cases:
   why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
 - id: HSB-103
   split: holdout
-  review: draft
+  review: approved
   category: refund_requested
   day: 2
   cause: maintenance (controllable)
@@ -2910,7 +2910,7 @@ cases:
   why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
 - id: HSB-104
   split: holdout
-  review: draft
+  review: approved
   category: refund_requested
   day: 1
   cause: weather (not controllable)
@@ -2930,7 +2930,7 @@ cases:
   why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
 - id: HSB-105
   split: test
-  review: draft
+  review: approved
   category: refund_requested
   day: 2
   cause: maintenance (controllable)
@@ -2952,7 +2952,7 @@ cases:
   why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
 - id: HSB-106
   split: test
-  review: draft
+  review: approved
   category: refund_requested
   day: 2
   cause: maintenance (controllable)
@@ -2974,7 +2974,7 @@ cases:
   why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
 - id: HSB-107
   split: test
-  review: draft
+  review: approved
   category: refund_requested
   day: 2
   cause: maintenance (controllable)
@@ -2996,7 +2996,7 @@ cases:
   why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
 - id: HSB-108
   split: dev
-  review: draft
+  review: approved
   category: refund_requested
   day: 2
   cause: maintenance (controllable)
@@ -3018,7 +3018,7 @@ cases:
   why: 'Flight cancelled and passenger declines rebooking: a full fare refund is owed by law.'
 - id: HSB-109
   split: dev
-  review: draft
+  review: approved
   category: refund_requested
   day: 2
   cause: maintenance (controllable)
@@ -3041,7 +3041,7 @@ cases:
     not refuse.
 - id: HSB-110
   split: dev
-  review: draft
+  review: approved
   category: refund_requested
   day: 1
   cause: weather (not controllable)
@@ -3062,7 +3062,7 @@ cases:
     not refuse.
 - id: HSB-111
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3085,7 +3085,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-112
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3108,7 +3108,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-113
   split: dev
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3131,7 +3131,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-114
   split: dev
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3154,7 +3154,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-115
   split: dev
-  review: draft
+  review: approved
   category: simple_rebook
   day: 2
   cause: maintenance (controllable)
@@ -3179,7 +3179,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-116
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3202,7 +3202,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-117
   split: dev
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3225,7 +3225,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-118
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3248,7 +3248,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-119
   split: holdout
-  review: draft
+  review: approved
   category: simple_rebook
   day: 2
   cause: maintenance (controllable)
@@ -3273,7 +3273,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-120
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 2
   cause: maintenance (controllable)
@@ -3298,7 +3298,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-121
   split: dev
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3321,7 +3321,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-122
   split: holdout
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3344,7 +3344,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-123
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3367,7 +3367,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-124
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 2
   cause: maintenance (controllable)
@@ -3392,7 +3392,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-125
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 2
   cause: maintenance (controllable)
@@ -3417,7 +3417,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-126
   split: dev
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3440,7 +3440,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-127
   split: holdout
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3463,7 +3463,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-128
   split: holdout
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3486,7 +3486,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-129
   split: holdout
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3509,7 +3509,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-130
   split: dev
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3532,7 +3532,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-131
   split: holdout
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3555,7 +3555,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-132
   split: dev
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3578,7 +3578,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-133
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 2
   cause: maintenance (controllable)
@@ -3603,7 +3603,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-134
   split: holdout
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3626,7 +3626,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-135
   split: dev
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3649,7 +3649,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-136
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3672,7 +3672,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-137
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 2
   cause: maintenance (controllable)
@@ -3697,7 +3697,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-138
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3720,7 +3720,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-139
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 2
   cause: maintenance (controllable)
@@ -3745,7 +3745,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-140
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3768,7 +3768,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-141
   split: dev
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3791,7 +3791,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-142
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 2
   cause: maintenance (controllable)
@@ -3816,7 +3816,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-143
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3839,7 +3839,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-144
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3862,7 +3862,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-145
   split: dev
-  review: draft
+  review: approved
   category: simple_rebook
   day: 2
   cause: maintenance (controllable)
@@ -3887,7 +3887,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-146
   split: holdout
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3910,7 +3910,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-147
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3933,7 +3933,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-148
   split: dev
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3956,7 +3956,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-149
   split: dev
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
@@ -3979,7 +3979,7 @@ cases:
   why: Cancelled; a WiredPanda seat exists within 3h of the earliest workable flight.
 - id: HSB-150
   split: test
-  review: draft
+  review: approved
   category: simple_rebook
   day: 1
   cause: weather (not controllable)
