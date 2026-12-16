@@ -128,13 +128,48 @@ def test_step3_langchain_agent(api, capsys):
 
 
 def test_step5_structured_response(api):
-    from langchain.agents.structured_output import ToolStrategy
+    from langchain.agents.structured_output import ProviderStrategy
     s5 = step("step5_structured_response")
     model = scripted(call("get_reservation", pnr="PSHAH2"),
-                     call("ReservationStatus", call_id="call_2", pnr="PSHAH2", passengers=1,
-                          disrupted=True, next_step="needs_rebooking"))
-    result = s5.main(build_agent(model, response_format=ToolStrategy(s5.ReservationStatus)), "PSHAH2")
+                     answer('{"pnr": "PSHAH2", "passengers": 1, "disrupted": true, "next_step": "needs_rebooking"}'))
+    result = s5.main(build_agent(model, response_format=ProviderStrategy(s5.ReservationStatus)), "PSHAH2")
     assert result == s5.ReservationStatus(pnr="PSHAH2", passengers=1, disrupted=True, next_step="needs_rebooking")
+
+
+def _bedrock_model(client):
+    """The real ChatBedrockConverse for Sonnet 5.5, with only the network call replaced."""
+    from langchain_aws import ChatBedrockConverse
+    model = ChatBedrockConverse(model="global.anthropic.claude-sonnet-5-5", region_name="us-east-1", max_tokens=4096)
+    model.client = client
+    return model
+
+
+def test_toolstrategy_fails_on_sonnet_5_5_before_any_request():
+    """Found running step 5 against Bedrock: ToolStrategy forces a tool call (tool_choice "any"), and
+    langchain-aws knows Sonnet 5.5 rejects forced tool use. A scripted model never shows this."""
+    from langchain.agents.structured_output import ToolStrategy
+    s5 = step("step5_structured_response")
+    bedrock = FakeBedrock([])
+    agent = build_agent(_bedrock_model(bedrock), response_format=ToolStrategy(s5.ReservationStatus))
+    with pytest.raises(ValueError, match="does not currently support tool_choice of type any"):
+        agent.invoke({"messages": [{"role": "user", "content": "Check reservation PSHAH2."}]})
+    assert bedrock.requests == []  # it fails in our process, before Bedrock is called
+
+
+def test_providerstrategy_sends_bedrock_a_json_schema_and_no_forced_tool(api):
+    from langchain.agents.structured_output import ProviderStrategy
+    s5 = step("step5_structured_response")
+    usage = {"usage": {"inputTokens": 1, "outputTokens": 1, "totalTokens": 2}, "metrics": {"latencyMs": 1}}
+    bedrock = FakeBedrock([  # real replies always carry usage and metrics; the adapter reads them
+        {**converse_tool("PSHAH2"), **usage},
+        {**converse_text('{"pnr": "PSHAH2", "passengers": 1, "disrupted": true, "next_step": "needs_rebooking"}'), **usage},
+    ])
+    result = s5.main(build_agent(_bedrock_model(bedrock), response_format=ProviderStrategy(s5.ReservationStatus)), "PSHAH2")
+    assert result.next_step == "needs_rebooking"
+    for request in bedrock.requests:
+        assert "toolChoice" not in request.get("toolConfig", {})
+        schema = json.loads(request["outputConfig"]["textFormat"]["structure"]["jsonSchema"]["schema"])
+        assert schema["additionalProperties"] is False  # Bedrock requires it; langchain-aws adds it
 
 
 # ---------- settings ----------
