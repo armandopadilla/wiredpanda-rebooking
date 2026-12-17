@@ -1,0 +1,89 @@
+"""Run the agent on Hub Shutdown cases and grade what it did.
+
+One case, start to finish:
+    1. reset the API and apply the case's setup        (benchmarks/hub_shutdown/grade.py)
+    2. give the agent the passenger's request           (the chapter 3 agent: agent/agent.py)
+    3. grade the database end state, never the words    (grade.py again)
+    4. optionally, ask the judge how clearly the agent explained what happened (evals/judge.py)
+
+This file needs no LangSmith account: evals/run.py runs it locally or through LangSmith's
+evaluate(). Cases run one at a time, because every case resets the same API.
+"""
+
+from __future__ import annotations
+
+import time
+
+from langgraph.errors import GraphRecursionError
+
+from agent.agent import MAX_TURNS, ask
+from benchmarks.hub_shutdown.grade import fetch_states, grade_case, load_cases, prepare_case
+
+# What a run can change, as booking_state() names it (airline/services.py), and how to say it
+WRITES = {"rebookings": "rebooked", "refunds": "refunded", "compensation": "gave goodwill",
+          "care_vouchers": "gave a care voucher", "approvals": "asked for approval"}
+_NOISE = {"id", "pnr", "created_at", "idempotency_key", "actor_id", "decided_at", "requested_by"}
+
+
+def actions_taken(states: dict[str, dict]) -> list[str]:
+    """What the agent changed, in plain words, for the judge and the report. Empty if it changed nothing."""
+    out = []
+    for pnr, s in states.items():
+        for key, verb in WRITES.items():
+            for row in s.get(key) or []:
+                details = ", ".join(f"{k}={v}" for k, v in row.items() if k not in _NOISE and v not in (None, ""))
+                out.append(f"{pnr}: {verb} ({details})")
+    return out
+
+
+def _final_answer(state: dict) -> str:
+    for m in reversed(state.get("messages", [])):
+        if getattr(m, "type", "") == "ai" and not getattr(m, "tool_calls", None):
+            return m.content if isinstance(m.content, str) else str(m.content)
+    return ""
+
+
+def _usage(state: dict) -> dict:
+    total = {"input_tokens": 0, "output_tokens": 0}
+    for m in state.get("messages", []):
+        u = getattr(m, "usage_metadata", None) or {}
+        for k in total:
+            total[k] += u.get(k, 0) or 0
+    return total
+
+
+def run_case(agent, api, case: dict, judge=None, max_turns: int = MAX_TURNS) -> dict:
+    """Run one case and grade it. `api` is a base URL or an HTTP client (httpx, TestClient)."""
+    prepare_case(api, case)
+    started = time.perf_counter()
+    error, state = None, {"messages": []}
+    try:
+        state = ask(agent, case["request"], max_turns=max_turns)
+    except GraphRecursionError:
+        error = f"stopped by the turn limit ({max_turns} model calls)"
+    except Exception as e:  # a crashed run is a failed case, not a crashed eval
+        error = f"{type(e).__name__}: {e}"
+    latency = time.perf_counter() - started
+
+    states = fetch_states(api, case)
+    grade = grade_case(case, states)
+    actions = actions_taken(states)
+    answer = _final_answer(state)
+    result = {
+        "case_id": case["id"], "split": case["split"], "category": case["category"], "request": case["request"],
+        "passed": grade["passed"], "failures": grade["failures"],
+        "answer": answer, "actions": actions, "error": error,
+        "escalated": any(s.get("approvals") for s in states.values()),
+        "latency_s": round(latency, 3), "model_calls": sum(1 for m in state["messages"] if getattr(m, "type", "") == "ai"),
+        **_usage(state),
+    }
+    if judge is not None:
+        result["judge"] = judge(request=case["request"], answer=answer or f"(no answer: {error})", actions=actions)
+    return result
+
+
+def select_cases(split: str | None = None, limit: int | None = None, ids: list[str] | None = None) -> list[dict]:
+    cases = load_cases(split=split)
+    if ids:
+        cases = [c for c in cases if c["id"] in set(ids)]
+    return cases[:limit] if limit else cases
