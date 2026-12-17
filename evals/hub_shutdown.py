@@ -16,7 +16,7 @@ import time
 
 from langgraph.errors import GraphRecursionError
 
-from agent.agent import MAX_TURNS, ask
+from agent.agent import MAX_TURNS
 from benchmarks.hub_shutdown.grade import fetch_states, grade_case, load_cases, prepare_case
 
 # What a run can change, as booking_state() names it (airline/services.py), and how to say it
@@ -58,7 +58,11 @@ def run_case(agent, api, case: dict, judge=None, max_turns: int = MAX_TURNS) -> 
     started = time.perf_counter()
     error, state = None, {"messages": []}
     try:
-        state = ask(agent, case["request"], max_turns=max_turns)
+        # Streamed, not ask(): if the run stops at the turn limit or crashes, the last state seen
+        # still holds the model calls already made, so their tokens and latency are counted.
+        for state in agent.stream({"messages": [{"role": "user", "content": case["request"]}]},
+                                  config={"recursion_limit": 2 * max_turns}, stream_mode="values"):
+            pass
     except GraphRecursionError:
         error = f"stopped by the turn limit ({max_turns} model calls)"
     except Exception as e:  # a crashed run is a failed case, not a crashed eval

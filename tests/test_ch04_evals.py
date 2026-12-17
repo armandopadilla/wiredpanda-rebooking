@@ -44,6 +44,9 @@ class OracleAgent:
         return {"messages": [AIMessage(content="Done: you're rebooked.",
                                        usage_metadata={"input_tokens": 100, "output_tokens": 20, "total_tokens": 120})]}
 
+    def stream(self, inputs, config=None, stream_mode="values"):
+        yield self.invoke(inputs, config)
+
 
 # ---------- one case ----------
 
@@ -68,6 +71,22 @@ def test_a_crash_or_the_turn_limit_is_a_failed_case_not_a_crashed_eval(api):
     endless = scripted(*[call("get_reservation", call_id=f"c{i}", pnr="PDLFAM") for i in range(20)])
     r = run_case(build_agent(endless), api, CASE, max_turns=2)
     assert r["passed"] is False and "turn limit" in r["error"]
+    # Round 3 of the chapter 4 review: the calls made before the limit used to count as zero.
+    assert r["model_calls"] == 2
+
+
+def test_a_run_that_crashes_partway_keeps_the_model_calls_it_made(api):
+    from langchain_core.messages import AIMessage as AI
+
+    class CrashesOnSecondStep:
+        def stream(self, inputs, config=None, stream_mode="values"):
+            yield {"messages": [AI(content="", tool_calls=[{"name": "get_reservation", "args": {}, "id": "c1"}],
+                                   usage_metadata={"input_tokens": 700, "output_tokens": 40, "total_tokens": 740})]}
+            raise RuntimeError("tool server went away")
+
+    r = run_case(CrashesOnSecondStep(), api, CASE)
+    assert r["error"] == "RuntimeError: tool server went away" and r["passed"] is False
+    assert (r["model_calls"], r["input_tokens"], r["output_tokens"]) == (1, 700, 40)
 
 
 def test_each_case_starts_from_a_reset(api):
