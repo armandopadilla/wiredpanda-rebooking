@@ -50,7 +50,7 @@ def main() -> None:
     print("2. Half of all calls fail: a retry usually gets through, and the model never knows")
     api.post("/admin/faults", json={"error_rate": 0.5, "seed": SEED}).raise_for_status()
     try:
-        content, took = one_lookup("4FKYHL")
+        content, took = one_lookup("WBROOK")
     finally:
         api.post("/admin/faults", json={}).raise_for_status()  # turn the faults off again
     print(f"   {took:.2f}s  {content[:120]}")
@@ -58,7 +58,7 @@ def main() -> None:
     print("3. Every call fails: tried 3 times (1 + 2 retries), then reported to the model")
     api.post("/admin/faults", json={"error_rate": 1.0}).raise_for_status()
     try:
-        content, took = one_lookup("4FKYHL")
+        content, took = one_lookup("WBROOK")
     finally:
         api.post("/admin/faults", json={}).raise_for_status()
     print(f"   {took:.2f}s  {content[:160]}")

@@ -13,7 +13,7 @@ from agent.api_client import Caller, TransientAPIError
 from agent.prompts import SYSTEM_PROMPT
 from agent.tools import TOOLS
 
-MAX_TURNS = 10  # model calls per message, at most. Chapter 3 needed 5; a rebooking with care needs more.
+MAX_TURNS = 10  # model calls per message, at most. Chapter 3 allowed 5; a rebooking that also issues care vouchers takes more calls.
 
 
 def retry_middleware(initial_delay: float = 1.0) -> ToolRetryMiddleware:

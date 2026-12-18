@@ -12,7 +12,7 @@ from agent.agent import ask, build_agent
 from agent.api_client import Caller
 from tests.fakes import ScriptedModel, answer, call
 
-KOFI = dict(pnr="4FKYHL", from_flight_id="WPD1042-2027-01-15", to_flight_id="WPD1046-2027-01-15")  # weather, Day 1
+WALTER = dict(pnr="WBROOK", from_flight_id="WPD1042-2027-01-15", to_flight_id="WPD1046-2027-01-15")  # weather, Day 1
 PRIYA = dict(pnr="PSHAH2", passenger_id="P000005")  # WPD 1082, maintenance (airline-caused), Day 2
 
 
@@ -86,10 +86,10 @@ def test_consent_check_needs_the_quote_in_the_latest_passenger_message():
 
 
 def test_write_without_the_passengers_words_is_not_sent(api):
-    out = tools.rebook_passenger.invoke({**KOFI, "passenger_request": "yes, rebook me",
+    out = tools.rebook_passenger.invoke({**WALTER, "passenger_request": "yes, rebook me",
                                          "runtime": runtime("What are my options?")})
     assert out["status"] == "needs_confirmation"
-    assert state_of(api, "4FKYHL")["rebookings"] == []
+    assert state_of(api, "WBROOK")["rebookings"] == []
 
 
 def test_care_voucher_needs_no_quote_because_it_is_owed(api):
@@ -99,7 +99,7 @@ def test_care_voucher_needs_no_quote_because_it_is_owed(api):
 
 
 def test_care_voucher_for_weather_is_refused_by_the_api(api):
-    out = tools.issue_care_voucher.invoke({"pnr": "4FKYHL", "passenger_id": "P000528", "kind": "meal",
+    out = tools.issue_care_voucher.invoke({"pnr": "WBROOK", "passenger_id": "P000006", "kind": "meal",
                                            "amount": 15, "runtime": runtime("I'm hungry")})
     assert out["status"] == "error" and out["error"]["code"] == "not_eligible"
 
@@ -151,11 +151,11 @@ def test_transient_errors_are_retried_and_permanent_ones_are_not(api):
     assert json.loads(content)["error"]["code"] == "reservation_not_found"
 
     api.post("/admin/faults", json={"error_rate": 0.5, "seed": s2.SEED})
-    content, _ = s2.one_lookup("4FKYHL", retry_delay=0.0)  # fails once, then gets through
-    assert json.loads(content)["pnr"] == "4FKYHL"
+    content, _ = s2.one_lookup("WBROOK", retry_delay=0.0)  # fails once, then gets through
+    assert json.loads(content)["pnr"] == "WBROOK"
 
     api.post("/admin/faults", json={"error_rate": 1.0})
-    content, _ = s2.one_lookup("4FKYHL", retry_delay=0.0)
+    content, _ = s2.one_lookup("WBROOK", retry_delay=0.0)
     api.post("/admin/faults", json={})
     assert "after 3 attempts" in content and "temporarily_unavailable" in content
 
@@ -163,7 +163,7 @@ def test_transient_errors_are_retried_and_permanent_ones_are_not(api):
 def test_rate_limit_is_transient(api):
     api.post("/admin/faults", json={"rate_limit_per_minute": 0})
     with pytest.raises(api_client.TransientAPIError, match="rate_limited"):
-        tools.get_reservation.invoke({"pnr": "4FKYHL"})
+        tools.get_reservation.invoke({"pnr": "WBROOK"})
     api.post("/admin/faults", json={})
 
 
@@ -171,24 +171,24 @@ def test_rate_limit_is_transient(api):
 
 def test_agent_asks_first_then_rebooks_after_yes(api):
     model = scripted(
-        call("get_reservation", pnr="4FKYHL"),
+        call("get_reservation", pnr="WBROOK"),
         call("search_flights", origin="DEN", destination="PHX", after="2027-01-15T13:00:00Z"),
-        answer("WPD 1046 leaves at 18:20 Denver time. Shall I move you to it?"),
-        call("rebook_passenger", call_id="call_2", **KOFI, passenger_request="Yes, please book me on that"),
+        answer("WPD 1046 leaves at 7:07 pm Denver time. Shall I move you to it?"),
+        call("rebook_passenger", call_id="call_2", **WALTER, passenger_request="Yes, please book me on that"),
         answer("Done: you're on WPD 1046."),
     )
     agent = build_agent(model, retry_delay=0.0)
     messages = step("step4_confirm_in_chat").main(agent)
 
-    assert state_of(api, "4FKYHL")["rebookings"] and len(state_of(api, "4FKYHL")["rebookings"]) == 1
+    assert state_of(api, "WBROOK")["rebookings"] and len(state_of(api, "WBROOK")["rebookings"]) == 1
     assert results({"messages": messages})[-1]["status"] == "done"
 
 
 def test_a_model_that_skips_asking_is_stopped(api):
     model = scripted(
-        call("rebook_passenger", **KOFI, passenger_request="rebook me"),
+        call("rebook_passenger", **WALTER, passenger_request="rebook me"),
         answer("WPD 1046 is open. Do you want it?"),
     )
     state = ask(build_agent(model, retry_delay=0.0), "WPD 1042 got cancelled. What are my options?")
     assert results(state)[0]["status"] == "needs_confirmation"
-    assert state_of(api, "4FKYHL")["rebookings"] == []
+    assert state_of(api, "WBROOK")["rebookings"] == []

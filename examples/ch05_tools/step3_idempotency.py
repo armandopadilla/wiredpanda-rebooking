@@ -16,7 +16,7 @@ from agent import api_client
 from agent.api_client import Caller
 from agent.tools import rebook_passenger
 
-PNR, FROM, TO = "4FKYHL", "WPD1042-2027-01-15", "WPD1046-2027-01-15"
+PNR, FROM, TO = "WBROOK", "WPD1042-2027-01-15", "WPD1046-2027-01-15"
 SAID = "WPD 1042 got cancelled. Please put me on WPD 1046."
 
 

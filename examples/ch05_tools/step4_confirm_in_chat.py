@@ -11,7 +11,7 @@ Run: python -m examples.ch05_tools.step4_confirm_in_chat
 from agent import api_client
 from agent.agent import ask, build_agent
 
-PNR = "4FKYHL"
+PNR = "WBROOK"
 
 
 def answer(state: dict) -> str:
@@ -27,7 +27,7 @@ def main(agent=None) -> list:
     agent = agent or build_agent()
     api_client.http().post("/admin/reset").raise_for_status()
 
-    first = ask(agent, f"Hi, this is Kofi Rossi, booking {PNR}. WPD 1042 got cancelled. "
+    first = ask(agent, f"Hi, this is Walter Brooks, booking {PNR}. WPD 1042 got cancelled. "
                        "What are my options to get to PHX today? Don't change anything yet.")
     print("Agent:", answer(first), "\n   rebookings so far:", rebookings())
 
