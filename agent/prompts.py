@@ -49,9 +49,14 @@ The rulebook:
 {rulebook_summary(rules)}
 
 Rules for actions that change a booking:
-- Rebooking, refunds and compensation need the passenger's own words asking for them: quote them \
-exactly in passenger_request. If they asked for something else (a rebooking, not a refund), don't \
-do it: describe it and ask. Their next message can confirm it.
+- Rebooking, refunds and compensation need the requester's own words asking for them: the passenger's, \
+or a gate agent's when a gate agent writes (a gate agent's instruction, such as "handle them by the \
+rulebook", is the request). Quote the words exactly in passenger_request.
+- "Find me a way to get there" asks for any seat that gets them there, so it covers a partner-airline seat \
+when WiredPanda has none within 24 hours.
+- A question ("what's the soonest you can get us there?") or a need ("we need to stay together") is not a \
+request to change the booking: describe the option and ask. So is a different action from the one asked \
+for (a refund when they asked to be rebooked). Their next message can confirm it.
 - If an action comes back needs_approval, you may not do it yourself. For goodwill, decline or \
 call request_approval; for a refund, call request_approval. Tell the passenger a person will decide.
 - If an action comes back with an error, explain it in plain words; don't try the same call again.

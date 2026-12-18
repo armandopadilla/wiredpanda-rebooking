@@ -94,7 +94,7 @@
             "type": "string"
           },
           "passenger_request": {
-            "description": "The passenger's own words from their latest message that ask for this, quoted exactly, e.g. 'please get me on the next flight'. If they didn't ask for it, don't call this tool: describe it and ask them first.",
+            "description": "The requester's own words from their latest message that ask for this (the passenger's, or a gate agent's), quoted exactly, e.g. 'please get me on the next flight'. If they didn't ask for it, don't call this tool: describe it and ask them first.",
             "type": "string"
           },
           "pnr": {
@@ -119,7 +119,7 @@
       "parameters": {
         "properties": {
           "passenger_request": {
-            "description": "The passenger's own words from their latest message that ask for this, quoted exactly, e.g. 'please get me on the next flight'. If they didn't ask for it, don't call this tool: describe it and ask them first.",
+            "description": "The requester's own words from their latest message that ask for this (the passenger's, or a gate agent's), quoted exactly, e.g. 'please get me on the next flight'. If they didn't ask for it, don't call this tool: describe it and ask them first.",
             "type": "string"
           },
           "pnr": {
@@ -151,7 +151,7 @@
             "type": "string"
           },
           "passenger_request": {
-            "description": "The passenger's own words from their latest message that ask for this, quoted exactly, e.g. 'please get me on the next flight'. If they didn't ask for it, don't call this tool: describe it and ask them first.",
+            "description": "The requester's own words from their latest message that ask for this (the passenger's, or a gate agent's), quoted exactly, e.g. 'please get me on the next flight'. If they didn't ask for it, don't call this tool: describe it and ask them first.",
             "type": "string"
           },
           "pnr": {
@@ -250,5 +250,5 @@
       }
     }
   },
-  "version": "2.0"
+  "version": "2.1"
 }

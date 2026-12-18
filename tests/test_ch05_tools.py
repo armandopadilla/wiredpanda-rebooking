@@ -238,3 +238,39 @@ def test_a_signed_in_case_reaches_the_agent(api):
     model = scripted(answer("Looking into it."))
     run_case(build_agent(model), api, case)
     assert case["bookings"][0]["pnr"] in _system_text(model)
+
+
+# ---------- whose words count, and what counts as asking (bible D35, D39) ----------
+
+def test_the_prompt_says_whose_words_count_and_what_waits():
+    from agent.prompts import SYSTEM_PROMPT
+    assert "a gate agent's when a gate agent writes" in SYSTEM_PROMPT
+    assert '"Find me a way to get there"' in SYSTEM_PROMPT and "partner-airline seat" in SYSTEM_PROMPT
+    assert "is not a request to change the booking" in " ".join(SYSTEM_PROMPT.split())
+
+
+def test_a_gate_agents_instruction_is_the_request(api):
+    from benchmarks.hub_shutdown.grade import load_cases
+    from evals.hub_shutdown import run_case
+    case = next(c for c in load_cases(split="test") if c["id"] == "HSB-072")
+    b = case["bookings"][0]
+    label = b.get("acceptable_flights") or []
+    model = scripted(
+        call("rebook_passenger", pnr=b["pnr"], from_flight_id=b["cancelled_flight"],
+             to_flight_id=label[0] if label else b["cancelled_flight"], passenger_request="Handle them by the rulebook"),
+        answer("Done."))
+    run_case(build_agent(model), api, case)
+    rebook = next(m for m in model.seen[1] if m.type == "tool")
+    assert json.loads(rebook.content)["status"] != "needs_confirmation"
+
+
+def test_the_saved_answer_is_the_reply_text_not_the_thinking(api):
+    from langchain_core.messages import AIMessage
+    from benchmarks.hub_shutdown.grade import load_cases
+    from evals.hub_shutdown import run_case
+    case = next(c for c in load_cases(split="dev") if c["requester"]["role"] == "passenger")
+    thinking_then_reply = AIMessage(content=[
+        {"type": "reasoning_content", "reasoning_content": {"text": "", "signature": "CAQSvwwK"}},
+        {"type": "text", "text": "Do you want me to move you to WPD 1046?"}])
+    r = run_case(build_agent(scripted(thinking_then_reply)), api, case)
+    assert r["answer"] == "Do you want me to move you to WPD 1046?"

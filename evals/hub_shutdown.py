@@ -38,9 +38,14 @@ def actions_taken(states: dict[str, dict]) -> list[str]:
 
 
 def _final_answer(state: dict) -> str:
+    """The agent's last reply, as text. When the model thinks first, its content is a list of blocks
+    (thinking, then text); only the text is the reply the passenger reads, and the judge grades."""
     for m in reversed(state.get("messages", [])):
         if getattr(m, "type", "") == "ai" and not getattr(m, "tool_calls", None):
-            return m.content if isinstance(m.content, str) else str(m.content)
+            if isinstance(m.content, str):
+                return m.content
+            return "\n".join(b.get("text", "") for b in m.content
+                             if isinstance(b, dict) and b.get("type") == "text").strip()
     return ""
 
 

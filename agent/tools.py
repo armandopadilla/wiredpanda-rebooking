@@ -22,13 +22,15 @@ from agent import api_client
 from agent.api_client import Caller, http  # noqa: F401  (chapter 3's step 4 imports http from here)
 from agent.approval_rules import NEEDS_APPROVAL, RULES, Needs, consent_problem
 
-TOOL_CONTRACT_VERSION = "2.0"  # 1.0: chapter 3's get_reservation, which returned connection errors as data
+TOOL_CONTRACT_VERSION = "2.1"  # 1.0: chapter 3's get_reservation, which returned connection errors as data.
+# 2.1: passenger_request may quote a gate agent's words too
 
 PNR = Field(description="The 6-character record locator, e.g. PDLFAM", pattern=r"^[A-Za-z0-9]{6}$")
 FLIGHT_ID = Field(description="A flight ID as the API writes it, e.g. WPD1132-2027-01-15")
-PASSENGER_REQUEST = Field(description="The passenger's own words from their latest message that ask for this, "
-                                      "quoted exactly, e.g. 'please get me on the next flight'. If they didn't "
-                                      "ask for it, don't call this tool: describe it and ask them first.")
+PASSENGER_REQUEST = Field(description="The requester's own words from their latest message that ask for this "
+                                      "(the passenger's, or a gate agent's), quoted exactly, e.g. 'please get me "
+                                      "on the next flight'. If they didn't ask for it, don't call this tool: "
+                                      "describe it and ask them first.")
 
 
 # ---------------------------------------------------------------- output shape for writes
