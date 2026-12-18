@@ -7,7 +7,11 @@ Start the API first (uvicorn api.main:app), load .env, then:
                                                           # the first scoreboard row, recorded in LangSmith
 
 Cases run one at a time: every case resets the same API. Results go to evals/results/<run>/:
-runs.jsonl (one line per run), summary.json and row.md (the scoreboard row).
+runs.jsonl (one line per run), summary.json and row.md (the scoreboard row, with the eval-set version,
+cases, models and date it was measured with). The version is the cases file that was graded:
+benchmarks/hub_shutdown/cases.yaml's own version number, whether it's frozen, and a fingerprint
+(sha256) of the file, so a row can always be matched to the exact labels behind it. The LangSmith
+dataset is an upload of that same file; the grading uses the local file.
 
 --langsmith uploads the benchmark as a dataset once (hub-shutdown-v1, with its dev, test and holdout
 splits), then runs LangSmith's evaluate() so the experiment, every trace and both scores can be
@@ -18,15 +22,36 @@ Never tune on the holdout split: the command refuses it unless you pass --holdou
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+from benchmarks.hub_shutdown.grade import CASES_FILE
 from evals.hub_shutdown import run_case, select_cases
 from evals.scoreboard import scoreboard_row, summarize
 
 DATASET = "hub-shutdown-v1"
+
+
+def benchmark_version(path: Path = CASES_FILE) -> dict:
+    """Which labels a run was graded against: the file's version, whether it's frozen, its sha256."""
+    import yaml
+    raw = path.read_bytes()
+    head = yaml.safe_load(raw)
+    return {"benchmark": "Hub Shutdown", "version": head.get("version"), "frozen": bool(head.get("frozen")),
+            "cases_sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def describe_run(bench: dict, split: str, n_cases: int, k: int, agent_model: str, judge_model: str | None,
+                 when: datetime) -> str:
+    """The line printed under a scoreboard row: what the numbers were measured on."""
+    frozen = "frozen" if bench["frozen"] else "NOT frozen"
+    judge = f", judge {judge_model}" if judge_model else ""
+    return (f"{bench['benchmark']} benchmark v{bench['version']} ({frozen}; cases.yaml sha256 "
+            f"{bench['cases_sha256'][:12]}), {split} split: {n_cases} cases x {k} runs. Agent {agent_model}{judge}. "
+            f"{when:%Y-%m-%d}.")
 RESULTS = Path(__file__).resolve().parent / "results"
 
 
@@ -84,7 +109,8 @@ def run_langsmith(agent, api, cases, repetitions, judge, split, client=None) -> 
                 if e.inputs["case_id"] in by_id]
     client.evaluate(target, data=examples, evaluators=[end_state] + ([communication] if judge else []),
                     num_repetitions=repetitions, max_concurrency=0, experiment_prefix=f"ch03-agent-{split}",
-                    metadata={"agent": "chapter 3 ReAct agent", "split": split, "repetitions": repetitions})
+                    metadata={"agent": "chapter 3 ReAct agent", "split": split, "repetitions": repetitions,
+                              **benchmark_version()})
     return results
 
 
@@ -126,17 +152,24 @@ def main(argv=None, agent=None, api=None, judge=None, client=None) -> int:
 
     prices = {"input": args.price_in, "output": args.price_out} if args.price_in and args.price_out else None
     summary = summarize(results, prices)
-    out = RESULTS / f"{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}-{args.split}"
+    now = datetime.now(timezone.utc)
+    out = RESULTS / f"{now:%Y%m%dT%H%M%SZ}-{args.split}"
     out.mkdir(parents=True, exist_ok=True)
+    bench = benchmark_version()
+    from agent import config
+    from evals.judge import judge_model_id
+    models = {"agent_model": config.model_id(), "judge_model": judge_model_id() if judge else None}
     (out / "runs.jsonl").write_text("".join(json.dumps(r) + "\n" for r in results))
-    (out / "summary.json").write_text(json.dumps({**summary, "split": args.split, "cases": len(cases)}, indent=2))
+    (out / "summary.json").write_text(json.dumps({**summary, "split": args.split, "cases": len(cases), **bench,
+                                                  **models, "date": f"{now:%Y-%m-%d}"}, indent=2))
     row = scoreboard_row(summary)
-    (out / "row.md").write_text(row + "\n")
+    measured = describe_run(bench, args.split, len(cases), summary["k"], models["agent_model"], models["judge_model"], now)
+    (out / "row.md").write_text(row + "\n\n" + measured + "\n")
     print(f"\nSuccess {summary['success']:.1%} (95% CI {summary['success_ci95'][0]:.1%}–{summary['success_ci95'][1]:.1%}),"
           f" pass^{summary['k']} {summary['pass_hat_k']:.1%}, errors {summary['errors']}")
     if summary["judge_pass_rate"] is not None:
         print(f"Judge: {summary['judge_pass_rate']:.1%} of replies communicated clearly")
-    print(f"Scoreboard row:\n{row}\nSaved in {out}")
+    print(f"Scoreboard row:\n{row}\n{measured}\nSaved in {out}")
     return 0
 
 

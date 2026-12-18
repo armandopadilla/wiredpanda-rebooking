@@ -179,6 +179,13 @@ def test_run_writes_results_and_the_row(api, tmp_path, monkeypatch):
     summary = json.loads((out / "summary.json").read_text())
     assert summary["pass_hat_k"] == 1.0 and summary["k"] == 2
     assert (out / "row.md").read_text().startswith("| 3 | ch03-react-loop | 100.0%")
+    # Round 7 of the chapter 4 review: a dataset name isn't a version. Record the labels actually graded.
+    import hashlib
+    from benchmarks.hub_shutdown.grade import CASES_FILE
+    sha = hashlib.sha256(CASES_FILE.read_bytes()).hexdigest()
+    assert summary["cases_sha256"] == sha and summary["version"] == 1 and summary["frozen"] is True
+    measured = (out / "row.md").read_text().splitlines()[-1]
+    assert measured.startswith("Hub Shutdown benchmark v1 (frozen; cases.yaml sha256 " + sha[:12] + "), dev split: 1 cases x 2 runs.")
 
 
 def test_the_holdout_split_needs_a_deliberate_flag(capsys):
