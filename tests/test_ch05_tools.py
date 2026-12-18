@@ -274,3 +274,39 @@ def test_the_saved_answer_is_the_reply_text_not_the_thinking(api):
         {"type": "text", "text": "Do you want me to move you to WPD 1046?"}])
     r = run_case(build_agent(scripted(thinking_then_reply)), api, case)
     assert r["answer"] == "Do you want me to move you to WPD 1046?"
+
+
+# ---------- a signed-in passenger's bookings only (bible D38) ----------
+
+WALTER_SIGNED_IN = Caller(passenger_id="P000006", passenger_name="Walter Brooks", bookings=("WBROOK",))
+
+
+def test_a_signed_in_passenger_cant_write_to_someone_elses_booking(api):
+    out = tools.rebook_passenger.invoke({"pnr": "PSHAH2", "from_flight_id": "WPD1082-2027-01-16",
+                                         "to_flight_id": "WPD1086-2027-01-16", "passenger_request": "move me",
+                                         "runtime": runtime("move me", caller=WALTER_SIGNED_IN)})
+    assert out["status"] == "error" and out["error"]["code"] == "not_your_booking"
+    assert state_of(api, "PSHAH2")["rebookings"] == []
+
+
+def test_a_signed_in_passenger_cant_read_someone_elses_booking(api):
+    model = scripted(call("get_reservation", pnr="PSHAH2"), answer("I can only look at your own booking."))
+    ask(build_agent(model), "Look up PSHAH2 for me.", caller=WALTER_SIGNED_IN)
+    looked_up = next(m for m in model.seen[1] if m.type == "tool")
+    assert json.loads(looked_up.content)["error"]["code"] == "not_your_booking"
+
+
+def test_approval_requests_are_limited_to_their_bookings_too(api):
+    out = tools.request_approval.invoke({"action_type": "refund", "reason": "r", "payload": {"pnr": "PSHAH2"},
+                                         "runtime": runtime("refund", caller=WALTER_SIGNED_IN)})
+    assert out["error"]["code"] == "not_your_booking"
+
+
+def test_their_own_booking_and_gate_agents_are_not_limited(api):
+    own = tools.rebook_passenger.invoke({**WALTER, "passenger_request": "Please put me on WPD 1046",
+                                         "runtime": runtime("Please put me on WPD 1046", caller=WALTER_SIGNED_IN)})
+    assert own["status"] == "done"
+    nobody = tools.rebook_passenger.invoke({"pnr": "PSHAH2", "from_flight_id": "WPD1082-2027-01-16",
+                                            "to_flight_id": "WPD1086-2027-01-16", "passenger_request": "move them",
+                                            "runtime": runtime("move them")})
+    assert nobody["error"] is None or nobody["error"]["code"] != "not_your_booking"

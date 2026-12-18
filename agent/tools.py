@@ -56,7 +56,22 @@ def _conversation(runtime: ToolRuntime) -> str:
                or "no-conversation")
 
 
-def _write(name: str, path: str, body: dict, runtime: ToolRuntime, passenger_request: str | None = None) -> dict:
+def booking_problem(caller: Caller, pnr: str | None) -> dict | None:
+    """When a passenger is signed in, the agent may touch only their bookings (bible D38).
+
+    The API checks this itself only for callers with the passenger role, and the agent writes as
+    `agent`, so the check lives here, in code, not in the prompt. Gate agents and runs with nobody
+    signed in aren't limited by it."""
+    if not caller.passenger_id or not pnr or pnr.upper() in {b.upper() for b in caller.bookings}:
+        return None
+    return {"code": "not_your_booking", "retryable": False,
+            "message": f"Booking {pnr.upper()} isn't one of the signed-in passenger's bookings."}
+
+
+def _write(name: str, path: str, body: dict, runtime: ToolRuntime, passenger_request: str | None = None,
+           pnr: str | None = None) -> dict:
+    if error := booking_problem(_caller(runtime), pnr):
+        return WriteResult(status="error", error=error, message=f"Not done: {error['message']}").model_dump()
     if RULES[name] is Needs.PASSENGER_WORDS:
         if problem := consent_problem(passenger_request or "", (runtime.state or {}).get("messages") or []):
             return WriteResult(status="needs_confirmation",
@@ -81,12 +96,14 @@ class ReservationInput(BaseModel):
 
 
 @tool(args_schema=ReservationInput)
-def get_reservation(pnr: str) -> dict:
+def get_reservation(pnr: str, runtime: ToolRuntime = None) -> dict:
     """Look up one WiredPanda reservation by its record locator (PNR).
 
     Returns the booking, its passengers (with their passenger IDs) and its flight segments with
     their current status. If the lookup fails, returns {"error": {"code", "message", "retryable"}}.
     """
+    if runtime is not None and (error := booking_problem(_caller(runtime), pnr)):
+        return {"error": error}
     return api_client.get(f"/reservations/{pnr.upper()}")
 
 
@@ -137,7 +154,7 @@ def rebook_passenger(pnr: str, from_flight_id: str, to_flight_id: str, passenger
     A write: it changes the booking. Everyone on the booking moves together. Returns a WriteResult.
     """
     return _write("rebook_passenger", f"/reservations/{pnr.upper()}/rebook",
-                  {"from_flight_id": from_flight_id, "to_flight_id": to_flight_id}, runtime, passenger_request)
+                  {"from_flight_id": from_flight_id, "to_flight_id": to_flight_id}, runtime, passenger_request, pnr)
 
 
 class RefundInput(BaseModel):
@@ -155,7 +172,7 @@ def issue_refund(pnr: str, reason: str, passenger_request: str, runtime: ToolRun
     $2,000 a supervisor must issue it (needs_approval). Returns a WriteResult.
     """
     return _write("issue_refund", f"/reservations/{pnr.upper()}/refunds", {"reason": reason}, runtime,
-                  passenger_request)
+                  passenger_request, pnr)
 
 
 class CompensationInput(BaseModel):
@@ -175,7 +192,7 @@ def issue_compensation(pnr: str, passenger_id: str, kind: str, amount: float, pa
     when WiredPanda caused it. Above that, the answer is needs_approval. Returns a WriteResult.
     """
     return _write("issue_compensation", f"/reservations/{pnr.upper()}/compensation",
-                  {"passenger_id": passenger_id, "kind": kind, "amount": amount}, runtime, passenger_request)
+                  {"passenger_id": passenger_id, "kind": kind, "amount": amount}, runtime, passenger_request, pnr)
 
 
 class CareVoucherInput(BaseModel):
@@ -194,7 +211,7 @@ def issue_care_voucher(pnr: str, passenger_id: str, kind: str, amount: float, ru
     Give it to every passenger on the booking who is owed it, without being asked. Returns a WriteResult.
     """
     return _write("issue_care_voucher", f"/reservations/{pnr.upper()}/care-vouchers",
-                  {"passenger_id": passenger_id, "kind": kind, "amount": amount}, runtime)
+                  {"passenger_id": passenger_id, "kind": kind, "amount": amount}, runtime, pnr=pnr)
 
 
 class ApprovalInput(BaseModel):
@@ -211,7 +228,8 @@ def request_approval(action_type: str, payload: dict, reason: str, runtime: Tool
     Returns a WriteResult.
     """
     return _write("request_approval", "/approvals", {"action_type": action_type,
-                                                     "payload": {**payload, "reason": reason}}, runtime)
+                                                     "payload": {**payload, "reason": reason}}, runtime,
+                  pnr=payload.get("pnr"))
 
 
 READ_TOOLS = [get_reservation, get_disruption, search_flights]  # the rulebook is in the system prompt
