@@ -82,7 +82,7 @@ def run_local(agent, api, cases, repetitions, judge) -> list[dict]:
     return results
 
 
-def run_langsmith(agent, api, cases, repetitions, judge, split, client=None) -> list[dict]:
+def run_langsmith(agent, api, cases, repetitions, judge, split, client=None, chapter: str = "3", tag: str = "ch03-react-loop") -> list[dict]:
     from langsmith import Client
 
     client = client or Client()
@@ -108,8 +108,8 @@ def run_langsmith(agent, api, cases, repetitions, judge, split, client=None) -> 
     examples = [e for e in client.list_examples(dataset_name=DATASET, splits=[split])
                 if e.inputs["case_id"] in by_id]
     client.evaluate(target, data=examples, evaluators=[end_state] + ([communication] if judge else []),
-                    num_repetitions=repetitions, max_concurrency=0, experiment_prefix=f"ch03-agent-{split}",
-                    metadata={"agent": "chapter 3 ReAct agent", "split": split, "repetitions": repetitions,
+                    num_repetitions=repetitions, max_concurrency=0, experiment_prefix=f"ch{int(chapter):02d}-agent-{split}",
+                    metadata={"agent": f"chapter {chapter} agent ({tag})", "split": split, "repetitions": repetitions,
                               **benchmark_version()})
     return results
 
@@ -125,6 +125,8 @@ def main(argv=None, agent=None, api=None, judge=None, client=None) -> int:
     p.add_argument("--holdout", action="store_true", help="allow the holdout split (end of volume only)")
     p.add_argument("--price-in", type=float, help="$ per 1M input tokens, from Bedrock's pricing page")
     p.add_argument("--price-out", type=float, help="$ per 1M output tokens, from Bedrock's pricing page")
+    p.add_argument("--chapter", default="3", help="the chapter whose agent this measures, for the row (default 3)")
+    p.add_argument("--tag", default="ch03-react-loop", help="that chapter's git tag, for the row")
     args = p.parse_args(argv)
     if args.split == "holdout" and not args.holdout:
         print("The holdout split is for the end of a volume only. Pass --holdout if you mean it.", file=sys.stderr)
@@ -146,7 +148,8 @@ def main(argv=None, agent=None, api=None, judge=None, client=None) -> int:
     print(f"Hub Shutdown, {args.split} split: {len(cases)} cases x {args.repetitions} run(s)"
           f"{', with the judge' if judge else ''}{', in LangSmith' if args.langsmith else ''}")
     if args.langsmith:
-        results = run_langsmith(agent, api, cases, args.repetitions, judge, args.split, client=client)
+        results = run_langsmith(agent, api, cases, args.repetitions, judge, args.split, client=client,
+                                chapter=args.chapter, tag=args.tag)
     else:
         results = run_local(agent, api, cases, args.repetitions, judge)
 
@@ -161,8 +164,9 @@ def main(argv=None, agent=None, api=None, judge=None, client=None) -> int:
     models = {"agent_model": config.model_id(), "judge_model": judge_model_id() if judge else None}
     (out / "runs.jsonl").write_text("".join(json.dumps(r) + "\n" for r in results))
     (out / "summary.json").write_text(json.dumps({**summary, "split": args.split, "cases": len(cases), **bench,
+                                                  "chapter": args.chapter, "tag": args.tag,
                                                   **models, "date": f"{now:%Y-%m-%d}"}, indent=2))
-    row = scoreboard_row(summary)
+    row = scoreboard_row(summary, chapter=args.chapter, tag=args.tag)
     measured = describe_run(bench, args.split, len(cases), summary["k"], models["agent_model"], models["judge_model"], now)
     (out / "row.md").write_text(row + "\n\n" + measured + "\n")
     print(f"\nSuccess {summary['success']:.1%} (95% CI {summary['success_ci95'][0]:.1%}–{summary['success_ci95'][1]:.1%}),"

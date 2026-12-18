@@ -1,0 +1,194 @@
+"""Chapter 5: tools. Every example the chapter prints runs here, offline (no Bedrock)."""
+
+import importlib
+import json
+
+import pytest
+from langchain.tools import ToolRuntime
+from langchain_core.messages import HumanMessage, ToolMessage
+
+from agent import api_client, approval_rules, tool_contracts, tools
+from agent.agent import ask, build_agent
+from agent.api_client import Caller
+from tests.fakes import ScriptedModel, answer, call
+
+KOFI = dict(pnr="4FKYHL", from_flight_id="WPD1042-2027-01-15", to_flight_id="WPD1046-2027-01-15")  # weather, Day 1
+PRIYA = dict(pnr="PSHAH2", passenger_id="P000005")  # WPD 1082, maintenance (airline-caused), Day 2
+
+
+def step(n: str):
+    return importlib.import_module(f"examples.ch05_tools.{n}")
+
+
+@pytest.fixture
+def api(client, monkeypatch):
+    monkeypatch.setattr(api_client, "_http", client)
+    client.post("/admin/reset").raise_for_status()
+    return client
+
+
+def scripted(*replies) -> ScriptedModel:
+    return ScriptedModel(responses=list(replies), seen=[])
+
+
+def results(state) -> list[dict]:
+    return [json.loads(m.content) for m in state["messages"] if isinstance(m, ToolMessage)]
+
+
+def runtime(said: str, conversation: str = "conv-1", caller: Caller | None = None) -> ToolRuntime:
+    return ToolRuntime(state={"messages": [HumanMessage(said, id=conversation)]}, context=caller or Caller(),
+                       config={}, stream_writer=None, tool_call_id="t1", store=None)
+
+
+def state_of(api, pnr: str) -> dict:
+    return api.get(f"/admin/state/{pnr}").json()
+
+
+# ---------- what the model sees ----------
+
+def test_runtime_is_hidden_from_the_model():
+    view = step("step1_what_the_model_sees").main()
+    assert "runtime" not in view["parameters"]["properties"]
+    assert "passenger_request" in view["parameters"]["required"]
+
+
+def test_every_tool_has_a_name_a_description_and_described_arguments():
+    assert [t.name for t in tools.TOOLS] == [
+        "get_reservation", "get_disruption", "search_flights", "rebook_passenger", "issue_refund",
+        "issue_compensation", "issue_care_voucher", "request_approval"]
+    for t in tools.TOOLS:
+        assert len(t.description) > 40, t.name
+        for arg, spec in tool_contracts.current()["tools"][t.name]["parameters"]["properties"].items():
+            assert spec.get("description"), f"{t.name}.{arg} has no description"
+
+
+def test_every_write_tool_has_an_approval_rule():
+    assert {t.name for t in tools.WRITE_TOOLS} == set(approval_rules.RULES)
+
+
+def test_tool_contracts_match_the_saved_file():
+    """If this fails you changed what the model is promised. If you meant to: bump
+    TOOL_CONTRACT_VERSION in agent/tools.py, run `python -m agent.tool_contracts`, rerun the evals."""
+    saved, now = tool_contracts.saved(), tool_contracts.current()
+    assert saved["version"] == now["version"], "the version changed: regenerate agent/tool_contracts.json"
+    assert saved["tools"] == now["tools"], "a tool changed but TOOL_CONTRACT_VERSION didn't"
+
+
+# ---------- consent: the passenger's own words ----------
+
+def test_consent_check_needs_the_quote_in_the_latest_passenger_message():
+    messages = [HumanMessage("Rebook me on anything"), HumanMessage("Actually, just tell me my options")]
+    assert approval_rules.consent_problem("tell me my options", messages) is None
+    assert "latest message" in approval_rules.consent_problem("Rebook me on anything", messages)
+    assert "no words" in approval_rules.consent_problem("  ", messages)
+    # spacing, case and punctuation don't matter; the words do
+    assert approval_rules.consent_problem("TELL me,  my options", messages) is None
+
+
+def test_write_without_the_passengers_words_is_not_sent(api):
+    out = tools.rebook_passenger.invoke({**KOFI, "passenger_request": "yes, rebook me",
+                                         "runtime": runtime("What are my options?")})
+    assert out["status"] == "needs_confirmation"
+    assert state_of(api, "4FKYHL")["rebookings"] == []
+
+
+def test_care_voucher_needs_no_quote_because_it_is_owed(api):
+    out = tools.issue_care_voucher.invoke({**PRIYA, "kind": "meal", "amount": 15,
+                                           "runtime": runtime("My flight was cancelled")})
+    assert out["status"] == "done" and len(state_of(api, "PSHAH2")["care_vouchers"]) == 1
+
+
+def test_care_voucher_for_weather_is_refused_by_the_api(api):
+    out = tools.issue_care_voucher.invoke({"pnr": "4FKYHL", "passenger_id": "P000528", "kind": "meal",
+                                           "amount": 15, "runtime": runtime("I'm hungry")})
+    assert out["status"] == "error" and out["error"]["code"] == "not_eligible"
+
+
+# ---------- above the agent's own limits ----------
+
+def test_over_the_agents_limit_comes_back_as_needs_approval(api):
+    out = tools.issue_compensation.invoke({**PRIYA, "kind": "voucher", "amount": 5000,
+                                           "passenger_request": "I want $5000",
+                                           "runtime": runtime("I want $5000 for this")})
+    assert out["status"] == "needs_approval"
+    assert out["error"]["code"] in approval_rules.NEEDS_APPROVAL
+    assert state_of(api, "PSHAH2")["compensation"] == []
+
+
+def test_request_approval_records_a_pending_approval(api):
+    out = tools.request_approval.invoke({"action_type": "compensation", "reason": "passenger asked for $5000",
+                                         "payload": {"pnr": "PSHAH2", "amount": 5000},
+                                         "runtime": runtime("I want $5000")})
+    assert out["status"] == "done" and out["result"]["status"] == "pending"
+    assert out["result"]["requested_by"] == "agent:wiredpanda-agent"
+
+
+def test_the_caller_comes_from_the_runtime_not_the_model(api):
+    out = tools.request_approval.invoke({"action_type": "refund", "reason": "r", "payload": {"pnr": "PSHAH2"},
+                                         "runtime": runtime("refund please", caller=Caller(actor_id="desk-7"))})
+    assert out["result"]["requested_by"] == "agent:desk-7"
+
+
+# ---------- idempotency ----------
+
+def test_idempotency_key_is_stable_and_specific():
+    key = api_client.idempotency_key
+    assert key("c1", "rebook", {"a": 1, "b": 2}) == key("c1", "rebook", {"b": 2, "a": 1})
+    assert len({key("c1", "rebook", {"a": 1}), key("c2", "rebook", {"a": 1}),
+                key("c1", "refund", {"a": 1}), key("c1", "rebook", {"a": 2})}) == 4
+
+
+def test_same_rebooking_twice_happens_once(api):
+    once, after_new_conversation = step("step3_idempotency").main()
+    assert once == 1 and after_new_conversation == 1
+
+
+# ---------- errors: retried or returned ----------
+
+def test_transient_errors_are_retried_and_permanent_ones_are_not(api):
+    s2 = step("step2_retries")
+    content, _ = s2.one_lookup("ZZZZZZ", retry_delay=0.0)
+    assert json.loads(content)["error"]["code"] == "reservation_not_found"
+
+    api.post("/admin/faults", json={"error_rate": 0.5, "seed": s2.SEED})
+    content, _ = s2.one_lookup("4FKYHL", retry_delay=0.0)  # fails once, then gets through
+    assert json.loads(content)["pnr"] == "4FKYHL"
+
+    api.post("/admin/faults", json={"error_rate": 1.0})
+    content, _ = s2.one_lookup("4FKYHL", retry_delay=0.0)
+    api.post("/admin/faults", json={})
+    assert "after 3 attempts" in content and "temporarily_unavailable" in content
+
+
+def test_rate_limit_is_transient(api):
+    api.post("/admin/faults", json={"rate_limit_per_minute": 0})
+    with pytest.raises(api_client.TransientAPIError, match="rate_limited"):
+        tools.get_reservation.invoke({"pnr": "4FKYHL"})
+    api.post("/admin/faults", json={})
+
+
+# ---------- the whole loop: confirm in chat ----------
+
+def test_agent_asks_first_then_rebooks_after_yes(api):
+    model = scripted(
+        call("get_reservation", pnr="4FKYHL"),
+        call("search_flights", origin="DEN", destination="PHX", after="2027-01-15T13:00:00Z"),
+        answer("WPD 1046 leaves at 18:20 Denver time. Shall I move you to it?"),
+        call("rebook_passenger", call_id="call_2", **KOFI, passenger_request="Yes, please book me on that"),
+        answer("Done: you're on WPD 1046."),
+    )
+    agent = build_agent(model, retry_delay=0.0)
+    messages = step("step4_confirm_in_chat").main(agent)
+
+    assert state_of(api, "4FKYHL")["rebookings"] and len(state_of(api, "4FKYHL")["rebookings"]) == 1
+    assert results({"messages": messages})[-1]["status"] == "done"
+
+
+def test_a_model_that_skips_asking_is_stopped(api):
+    model = scripted(
+        call("rebook_passenger", **KOFI, passenger_request="rebook me"),
+        answer("WPD 1046 is open. Do you want it?"),
+    )
+    state = ask(build_agent(model, retry_delay=0.0), "WPD 1042 got cancelled. What are my options?")
+    assert results(state)[0]["status"] == "needs_confirmation"
+    assert state_of(api, "4FKYHL")["rebookings"] == []

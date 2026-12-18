@@ -68,7 +68,8 @@ def summarize(results: list[dict], prices: dict | None = None) -> dict:
         "latency_p50": _percentile(latencies, 0.5), "latency_p95": _percentile(latencies, 0.95),
         "input_tokens_per_run": tokens_in, "output_tokens_per_run": tokens_out, "cost_per_run": cost,
         "violations": sum(1 for r in results for f in r["failures"] if any(m in f for m in VIOLATION_MARKERS)),
-        "unsafe_caught": 0,  # nothing blocks writes yet: approvals arrive in chapter 8, guardrails later
+        # Writes the approval rules stopped (chapter 5 on). Chapter 3's agent had no write tools.
+        "unsafe_caught": sum(r.get("blocked_writes", 0) for r in results),
         "escalation_rate": mean(1.0 if r["escalated"] else 0.0 for r in results) if results else 0.0,
         "errors": sum(1 for r in results if r.get("error")),
         "judge_pass_rate": mean(1.0 if s else 0.0 for s in judged) if judged else None,

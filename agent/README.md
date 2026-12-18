@@ -6,6 +6,9 @@ The rebooking agent. It was empty at tag `ch02-application` and grows one chapte
 |---|---|---|
 | `config.py` | Settings from environment variables: model ID, AWS Region, API URL | ch 3 |
 | `model.py` | Claude Sonnet 5.5 on Bedrock (`ChatBedrockConverse`) | ch 3 |
-| `tools.py` | `get_reservation`, the agent's one read tool | ch 3 |
-| `prompts.py` | The system prompt | ch 3 |
-| `agent.py` | `build_agent()` and `ask()`: the ReAct loop with a turn limit | ch 3 |
+| `tools.py` | Three read tools and five write tools; every write answers in one shape (`WriteResult`) | ch 3, ch 5 |
+| `prompts.py` | The system prompt, with the rulebook (`policies/rulebook.yaml`) written into it | ch 3, ch 5 |
+| `agent.py` | `build_agent()` and `ask()`: the ReAct loop with a turn limit; retries and multi-turn from ch 5 | ch 3, ch 5 |
+| `api_client.py` | Calls the WiredPanda API: who the agent acts as, idempotency keys, which errors to retry | ch 5 |
+| `approval_rules.py` | What each write needs before it runs: the passenger's own words, or nothing | ch 5 |
+| `tool_contracts.py`, `tool_contracts.json` | The tool definitions the model is promised, saved and checked by a test | ch 5 |

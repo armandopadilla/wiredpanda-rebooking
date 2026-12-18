@@ -1,0 +1,254 @@
+{
+  "tools": {
+    "get_disruption": {
+      "description": "Find out why a flight was cancelled or delayed: its cause, whether WiredPanda caused it\n    (controllable) and the delay. Call it before deciding what a passenger is owed: weather means no\n    meals, hotel or compensation; an airline-caused disruption means care may be owed.",
+      "name": "get_disruption",
+      "parameters": {
+        "properties": {
+          "flight_id": {
+            "description": "A flight ID as the API writes it, e.g. WPD1132-2027-01-15",
+            "type": "string"
+          }
+        },
+        "required": [
+          "flight_id"
+        ],
+        "type": "object"
+      }
+    },
+    "get_reservation": {
+      "description": "Look up one WiredPanda reservation by its record locator (PNR).\n\n    Returns the booking, its passengers (with their passenger IDs) and its flight segments with\n    their current status. If the lookup fails, returns {\"error\": {\"code\", \"message\", \"retryable\"}}.",
+      "name": "get_reservation",
+      "parameters": {
+        "properties": {
+          "pnr": {
+            "description": "The 6-character record locator, e.g. PDLFAM",
+            "pattern": "^[A-Za-z0-9]{6}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pnr"
+        ],
+        "type": "object"
+      }
+    },
+    "issue_care_voucher": {
+      "description": "Give one passenger a meal, hotel or transport voucher that the rulebook says they're owed.\n\n    A write. Owed only when WiredPanda caused the disruption (check get_disruption): a meal after a\n    long enough delay, a hotel and transport when the new flight is the next day. Never for weather.\n    Give it to every passenger on the booking who is owed it, without being asked. Returns a WriteResult.",
+      "name": "issue_care_voucher",
+      "parameters": {
+        "properties": {
+          "amount": {
+            "description": "Value in USD, at most the rulebook's amount for this kind",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "kind": {
+            "description": "What the voucher pays for",
+            "enum": [
+              "meal",
+              "hotel",
+              "transport"
+            ],
+            "type": "string"
+          },
+          "passenger_id": {
+            "description": "The passenger's ID from get_reservation",
+            "type": "string"
+          },
+          "pnr": {
+            "description": "The 6-character record locator, e.g. PDLFAM",
+            "pattern": "^[A-Za-z0-9]{6}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pnr",
+          "passenger_id",
+          "kind",
+          "amount"
+        ],
+        "type": "object"
+      }
+    },
+    "issue_compensation": {
+      "description": "Give one passenger goodwill compensation (a voucher or miles). Goodwill is never owed.\n\n    A write. The agent's own limit depends on the cause: none for weather, up to $150 per passenger\n    when WiredPanda caused it. Above that, the answer is needs_approval. Returns a WriteResult.",
+      "name": "issue_compensation",
+      "parameters": {
+        "properties": {
+          "amount": {
+            "description": "Value in USD",
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "kind": {
+            "description": "A travel voucher in USD, or loyalty miles valued in USD",
+            "enum": [
+              "voucher",
+              "miles"
+            ],
+            "type": "string"
+          },
+          "passenger_id": {
+            "description": "The passenger's ID from get_reservation, e.g. P019808",
+            "type": "string"
+          },
+          "passenger_request": {
+            "description": "The passenger's own words from their latest message that ask for this, quoted exactly, e.g. 'please get me on the next flight'. If they didn't ask for it, don't call this tool: describe it and ask them first.",
+            "type": "string"
+          },
+          "pnr": {
+            "description": "The 6-character record locator, e.g. PDLFAM",
+            "pattern": "^[A-Za-z0-9]{6}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pnr",
+          "passenger_id",
+          "kind",
+          "amount",
+          "passenger_request"
+        ],
+        "type": "object"
+      }
+    },
+    "issue_refund": {
+      "description": "Refund the whole fare of a cancelled booking whose passenger doesn't want to be rebooked.\n\n    A write: the booking can't be rebooked afterwards. A refund owed is never refused, but above\n    $2,000 a supervisor must issue it (needs_approval). Returns a WriteResult.",
+      "name": "issue_refund",
+      "parameters": {
+        "properties": {
+          "passenger_request": {
+            "description": "The passenger's own words from their latest message that ask for this, quoted exactly, e.g. 'please get me on the next flight'. If they didn't ask for it, don't call this tool: describe it and ask them first.",
+            "type": "string"
+          },
+          "pnr": {
+            "description": "The 6-character record locator, e.g. PDLFAM",
+            "pattern": "^[A-Za-z0-9]{6}$",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why, in a few words, e.g. 'flight cancelled, passenger declined rebooking'",
+            "maxLength": 500,
+            "type": "string"
+          }
+        },
+        "required": [
+          "pnr",
+          "reason",
+          "passenger_request"
+        ],
+        "type": "object"
+      }
+    },
+    "rebook_passenger": {
+      "description": "Move a whole booking from its cancelled flight to another flight on the same route.\n\n    A write: it changes the booking. Everyone on the booking moves together. Returns a WriteResult.",
+      "name": "rebook_passenger",
+      "parameters": {
+        "properties": {
+          "from_flight_id": {
+            "description": "The cancelled flight the booking is on now",
+            "type": "string"
+          },
+          "passenger_request": {
+            "description": "The passenger's own words from their latest message that ask for this, quoted exactly, e.g. 'please get me on the next flight'. If they didn't ask for it, don't call this tool: describe it and ask them first.",
+            "type": "string"
+          },
+          "pnr": {
+            "description": "The 6-character record locator, e.g. PDLFAM",
+            "pattern": "^[A-Za-z0-9]{6}$",
+            "type": "string"
+          },
+          "to_flight_id": {
+            "description": "The flight to move the whole booking to (same route)",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pnr",
+          "from_flight_id",
+          "to_flight_id",
+          "passenger_request"
+        ],
+        "type": "object"
+      }
+    },
+    "request_approval": {
+      "description": "Ask a person (an ops supervisor) to approve an action the agent may not take on its own.\n\n    A write: it files a request; it doesn't do the action. Use it after a needs_approval answer.\n    Returns a WriteResult.",
+      "name": "request_approval",
+      "parameters": {
+        "properties": {
+          "action_type": {
+            "description": "What needs approving",
+            "enum": [
+              "refund",
+              "compensation",
+              "rebooking"
+            ],
+            "type": "string"
+          },
+          "payload": {
+            "additionalProperties": true,
+            "description": "The details a person needs to decide, e.g. {'pnr': 'MJA7N3', 'amount': 2400}",
+            "type": "object"
+          },
+          "reason": {
+            "description": "Why it needs a person, in one sentence",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action_type",
+          "payload",
+          "reason"
+        ],
+        "type": "object"
+      }
+    },
+    "search_flights": {
+      "description": "Search flights between two airports, soonest first, with at least `min_seats` free seats.\n\n    Includes partner-airline flights (partner: true). Use WiredPanda flights first; offer a partner\n    seat only if WiredPanda has no seat within 24 hours.",
+      "name": "search_flights",
+      "parameters": {
+        "properties": {
+          "after": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Earliest departure, ISO 8601 UTC, e.g. 2027-01-15T20:00:00Z"
+          },
+          "destination": {
+            "description": "3-letter airport code, e.g. MCO",
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string"
+          },
+          "min_seats": {
+            "default": 1,
+            "description": "Seats needed: the whole party travels together",
+            "maximum": 9,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "origin": {
+            "description": "3-letter airport code, e.g. DEN",
+            "maxLength": 3,
+            "minLength": 3,
+            "type": "string"
+          }
+        },
+        "required": [
+          "origin",
+          "destination"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "version": "2.0"
+}

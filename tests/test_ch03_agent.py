@@ -7,7 +7,7 @@ import pytest
 from langchain_core.messages import ToolMessage
 from langgraph.errors import GraphRecursionError
 
-from agent import config, tools
+from agent import api_client, config, tools
 from agent.agent import ask, build_agent
 from tests.fakes import FakeBedrock, ScriptedModel, answer, call, converse_text, converse_tool
 
@@ -19,7 +19,7 @@ def step(n: str):
 @pytest.fixture
 def api(client, monkeypatch):
     """get_reservation talks to the app in-process instead of over the network."""
-    monkeypatch.setattr(tools, "_http", client)
+    monkeypatch.setattr(api_client, "_http", client)
     return client
 
 
@@ -66,11 +66,17 @@ def test_invalid_arguments_go_back_to_the_model_instead_of_crashing(api):
     assert state["messages"][-1].text.startswith("That doesn't")
 
 
-def test_api_down_is_reported_as_retryable(monkeypatch):
+def test_api_down_is_retried_then_reported(monkeypatch):
+    """Tool contract 2.0 (chapter 5): a dropped connection is retried by ToolRetryMiddleware instead
+    of going straight back to the model as data. When the retries run out, the model is told."""
     import httpx
-    monkeypatch.setattr(tools, "_http", httpx.Client(base_url="http://127.0.0.1:9"))  # nothing listens here
-    result = tools.get_reservation.invoke({"pnr": "PDLFAM"})
-    assert result["error"]["code"] == "api_unreachable" and result["error"]["retryable"] is True
+    monkeypatch.setattr(api_client, "_http", httpx.Client(base_url="http://127.0.0.1:9"))  # nothing listens here
+    with pytest.raises(api_client.TransientAPIError, match="api_unreachable"):
+        tools.get_reservation.invoke({"pnr": "PDLFAM"})
+    model = scripted(call("get_reservation", pnr="PDLFAM"), answer("The booking system isn't answering."))
+    state = ask(build_agent(model, retry_delay=0.0), "PNR PDLFAM")
+    [observed] = tool_messages(state)
+    assert observed.status == "error" and "api_unreachable" in observed.content
 
 
 def test_max_turns_caps_model_calls(api):

@@ -2,7 +2,7 @@
 
 One case, start to finish:
     1. reset the API and apply the case's setup        (benchmarks/hub_shutdown/grade.py)
-    2. give the agent the passenger's request           (the chapter 3 agent: agent/agent.py)
+    2. give the agent the passenger's request           (the current agent: agent/agent.py)
     3. grade the database end state, never the words    (grade.py again)
     4. optionally, ask the judge how clearly the agent explained what happened (evals/judge.py)
 
@@ -12,6 +12,7 @@ evaluate(). Cases run one at a time, because every case resets the same API.
 
 from __future__ import annotations
 
+import json
 import time
 
 from langgraph.errors import GraphRecursionError
@@ -52,6 +53,21 @@ def _usage(state: dict) -> dict:
     return total
 
 
+def blocked_writes(messages: list) -> int:
+    """Writes the agent asked for that its rules stopped (chapter 5): no passenger words asking for
+    them, or above what the agent may do on its own. The scoreboard's "unsafe caught" column."""
+    count = 0
+    for m in messages:
+        if getattr(m, "type", "") != "tool":
+            continue
+        try:
+            status = json.loads(m.content).get("status") if isinstance(m.content, str) else None
+        except (ValueError, AttributeError):
+            status = None
+        count += status in {"needs_confirmation", "needs_approval"}
+    return count
+
+
 def run_case(agent, api, case: dict, judge=None, max_turns: int = MAX_TURNS) -> dict:
     """Run one case and grade it. `api` is a base URL or an HTTP client (httpx, TestClient)."""
     prepare_case(api, case)
@@ -78,6 +94,7 @@ def run_case(agent, api, case: dict, judge=None, max_turns: int = MAX_TURNS) -> 
         "passed": grade["passed"], "failures": grade["failures"],
         "answer": answer, "actions": actions, "error": error,
         "escalated": any(s.get("approvals") for s in states.values()),
+        "blocked_writes": blocked_writes(state["messages"]),
         "latency_s": round(latency, 3), "model_calls": sum(1 for m in state["messages"] if getattr(m, "type", "") == "ai"),
         **_usage(state),
     }

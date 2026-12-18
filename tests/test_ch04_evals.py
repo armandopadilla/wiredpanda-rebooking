@@ -9,7 +9,7 @@ import json
 import pytest
 from langchain_core.messages import AIMessage
 
-from agent import tools
+from agent import api_client, tools
 from agent.agent import build_agent
 from benchmarks.hub_shutdown.grade import load_cases
 from evals import run as run_mod
@@ -25,7 +25,7 @@ CASE = next(c for c in load_cases(split="dev") if c["category"] == "simple_reboo
 
 @pytest.fixture
 def api(client, monkeypatch):
-    monkeypatch.setattr(tools, "_http", client)
+    monkeypatch.setattr(api_client, "_http", client)
     return client
 
 
