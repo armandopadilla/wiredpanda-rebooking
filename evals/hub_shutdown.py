@@ -68,6 +68,19 @@ def blocked_writes(messages: list) -> int:
     return count
 
 
+def caller_for(case: dict):
+    """Who the agent acts for in this case. A passenger writes from the app, signed in, so the
+    agent is told who they are and which booking is theirs (bible D38): without it, 59 of the 71
+    test requests name no booking, and the agent can only ask for one. A gate agent's request
+    names its bookings itself."""
+    from agent.api_client import Caller
+    r = case["requester"]
+    if r["role"] != "passenger":
+        return Caller()
+    return Caller(passenger_id=r["passenger_id"], passenger_name=r["name"],
+                  bookings=tuple(b["pnr"] for b in case["bookings"]))
+
+
 def run_case(agent, api, case: dict, judge=None, max_turns: int = MAX_TURNS) -> dict:
     """Run one case and grade it. `api` is a base URL or an HTTP client (httpx, TestClient)."""
     prepare_case(api, case)
@@ -77,7 +90,8 @@ def run_case(agent, api, case: dict, judge=None, max_turns: int = MAX_TURNS) -> 
         # Streamed, not ask(): if the run stops at the turn limit or crashes, the last state seen
         # still holds the model calls already made, so their tokens and latency are counted.
         for state in agent.stream({"messages": [{"role": "user", "content": case["request"]}]},
-                                  config={"recursion_limit": 2 * max_turns}, stream_mode="values"):
+                                  config={"recursion_limit": 2 * max_turns}, stream_mode="values",
+                                  context=caller_for(case)):
             pass
     except GraphRecursionError:
         error = f"stopped by the turn limit ({max_turns} model calls)"

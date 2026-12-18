@@ -32,9 +32,16 @@ def http():
 
 @dataclass(frozen=True)
 class Caller:
-    """Who the agent acts as. The model never sees or sets these."""
+    """Who the agent acts as, and who is signed in. The model never sets these.
+
+    A passenger writing from the WiredPanda app is signed in, so the app knows who they are and
+    which bookings are theirs, the way a real chat channel does (bible D38). That comes from the
+    app, never from the message, which anyone could type."""
     role: str = "agent"
     actor_id: str = "wiredpanda-agent"
+    passenger_id: str | None = None
+    passenger_name: str | None = None
+    bookings: tuple[str, ...] = ()
 
 
 class TransientAPIError(Exception):

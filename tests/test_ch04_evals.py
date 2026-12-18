@@ -44,7 +44,7 @@ class OracleAgent:
         return {"messages": [AIMessage(content="Done: you're rebooked.",
                                        usage_metadata={"input_tokens": 100, "output_tokens": 20, "total_tokens": 120})]}
 
-    def stream(self, inputs, config=None, stream_mode="values"):
+    def stream(self, inputs, config=None, stream_mode="values", **kwargs):
         yield self.invoke(inputs, config)
 
 
@@ -79,7 +79,7 @@ def test_a_run_that_crashes_partway_keeps_the_model_calls_it_made(api):
     from langchain_core.messages import AIMessage as AI
 
     class CrashesOnSecondStep:
-        def stream(self, inputs, config=None, stream_mode="values"):
+        def stream(self, inputs, config=None, stream_mode="values", **kwargs):
             yield {"messages": [AI(content="", tool_calls=[{"name": "get_reservation", "args": {}, "id": "c1"}],
                                    usage_metadata={"input_tokens": 700, "output_tokens": 40, "total_tokens": 740})]}
             raise RuntimeError("tool server went away")

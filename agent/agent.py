@@ -7,10 +7,10 @@ message list and passes it back, so a passenger can confirm in their next messag
 """
 
 from langchain.agents import create_agent
-from langchain.agents.middleware import ToolRetryMiddleware
+from langchain.agents.middleware import ModelRequest, ToolRetryMiddleware, dynamic_prompt
 
 from agent.api_client import Caller, TransientAPIError
-from agent.prompts import SYSTEM_PROMPT
+from agent.prompts import SYSTEM_PROMPT, signed_in_note
 from agent.tools import TOOLS
 
 MAX_TURNS = 10  # model calls per message, at most. Chapter 3 allowed 5; a rebooking that also issues care vouchers takes more calls.
@@ -23,13 +23,19 @@ def retry_middleware(initial_delay: float = 1.0) -> ToolRetryMiddleware:
                                initial_delay=initial_delay, backoff_factor=2.0, max_delay=10.0, jitter=True)
 
 
+@dynamic_prompt
+def signed_in_prompt(request: ModelRequest) -> str:
+    """The system prompt, plus who is signed in when the caller says so (bible D38)."""
+    return SYSTEM_PROMPT + signed_in_note(request.runtime.context)
+
+
 def build_agent(model=None, response_format=None, tools=None, retry_delay: float = 1.0):
     """The loop: call the model; if it asks for tools, run them and call it again."""
     if model is None:
         from agent.model import make_model
         model = make_model()
     return create_agent(model, tools=TOOLS if tools is None else tools, system_prompt=SYSTEM_PROMPT,
-                        response_format=response_format, middleware=[retry_middleware(retry_delay)],
+                        response_format=response_format, middleware=[retry_middleware(retry_delay), signed_in_prompt],
                         context_schema=Caller)
 
 

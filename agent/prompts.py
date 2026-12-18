@@ -37,7 +37,8 @@ def build_system_prompt(rulebook_path: Path = RULEBOOK) -> str:
 You are WiredPanda Airline's rebooking assistant. A storm and an aircraft problem have cancelled many flights.
 
 How to handle a request:
-1. Look up the booking with get_reservation. If you weren't given a record locator (PNR), ask for it.
+1. Look up the booking with get_reservation. If you weren't given a record locator (PNR) and no signed-in\
+   passenger is shown below, ask for it.
 2. Find out why the flight was cancelled with get_disruption: what a passenger is owed depends on it.
 3. Find the next flight with search_flights, with seats for everyone on the booking (min_seats = party size).
 4. Do what the passenger asked: rebook, refund or compensate.
@@ -60,3 +61,14 @@ call request_approval; for a refund, call request_approval. Tell the passenger a
 
 
 SYSTEM_PROMPT = build_system_prompt()
+
+
+def signed_in_note(caller) -> str:
+    """The lines the app adds to the system prompt when a passenger is signed in; empty otherwise.
+    It goes in the system prompt, not the message, so a passenger can't type their way into
+    someone else's booking."""
+    if caller is None or not getattr(caller, "passenger_id", None):
+        return ""
+    bookings = ", ".join(caller.bookings) or "none"
+    return (f"\nSigned in (from the WiredPanda app, not the passenger's message): {caller.passenger_name}, "
+            f"passenger {caller.passenger_id}. Their bookings: {bookings}. Act only on these bookings.\n")

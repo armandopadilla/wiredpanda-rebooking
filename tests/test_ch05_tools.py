@@ -192,3 +192,49 @@ def test_a_model_that_skips_asking_is_stopped(api):
     state = ask(build_agent(model, retry_delay=0.0), "WPD 1042 got cancelled. What are my options?")
     assert results(state)[0]["status"] == "needs_confirmation"
     assert state_of(api, "WBROOK")["rebookings"] == []
+
+
+# ---------- who is signed in (bible D38) ----------
+
+def _system_text(model) -> str:
+    return next(m.content for m in model.seen[0] if m.type == "system")
+
+
+def test_a_signed_in_passenger_is_named_in_the_system_prompt_not_the_message(api):
+    model = scripted(answer("Let me look at WBROOK."))
+    caller = Caller(passenger_id="P000006", passenger_name="Walter Brooks", bookings=("WBROOK",))
+    ask(build_agent(model), "WPD 1042 got cancelled. Get me to Phoenix.", caller=caller)
+    system = _system_text(model)
+    assert "Signed in (from the WiredPanda app" in system and "WBROOK" in system and "P000006" in system
+    human = next(m for m in model.seen[0] if m.type == "human")
+    assert human.content == "WPD 1042 got cancelled. Get me to Phoenix."
+
+
+def test_nobody_signed_in_leaves_the_prompt_as_it_was(api):
+    from agent.prompts import SYSTEM_PROMPT
+    model = scripted(answer("What's your booking reference?"))
+    ask(build_agent(model), "My flight was cancelled.")
+    assert _system_text(model) == SYSTEM_PROMPT
+
+
+def test_the_benchmark_signs_in_passengers_but_not_gate_agents():
+    from benchmarks.hub_shutdown.grade import load_cases
+    from evals.hub_shutdown import caller_for
+    cases = load_cases(split="test")
+    passenger = next(c for c in cases if c["requester"]["role"] == "passenger")
+    gate = next(c for c in cases if c["requester"]["role"] == "gate_agent")
+    c = caller_for(passenger)
+    assert (c.role, c.passenger_id, c.bookings) == ("agent", passenger["requester"]["passenger_id"],
+                                                    tuple(b["pnr"] for b in passenger["bookings"]))
+    assert caller_for(gate) == Caller()
+    # the request text itself is never changed: the benchmark stays frozen
+    assert not any("Signed in" in c["request"] for c in cases)
+
+
+def test_a_signed_in_case_reaches_the_agent(api):
+    from benchmarks.hub_shutdown.grade import load_cases
+    from evals.hub_shutdown import run_case
+    case = next(c for c in load_cases(split="dev") if c["requester"]["role"] == "passenger")
+    model = scripted(answer("Looking into it."))
+    run_case(build_agent(model), api, case)
+    assert case["bookings"][0]["pnr"] in _system_text(model)
