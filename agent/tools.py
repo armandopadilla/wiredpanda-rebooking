@@ -21,9 +21,11 @@ from pydantic import BaseModel, Field
 from agent import api_client
 from agent.api_client import Caller, http  # noqa: F401  (chapter 3's step 4 imports http from here)
 from agent.approval_rules import NEEDS_APPROVAL, RULES, Needs, consent_problem
+from agent.context import slim_flights
 
-TOOL_CONTRACT_VERSION = "2.1"  # 1.0: chapter 3's get_reservation, which returned connection errors as data.
-# 2.1: passenger_request may quote a gate agent's words too
+TOOL_CONTRACT_VERSION = "2.2"  # 1.0: chapter 3's get_reservation, which returned connection errors as data.
+# 2.1: passenger_request may quote a gate agent's words too.
+# 2.2: search_flights says how partner flights are marked (their carrier), not a partner field that never existed
 
 PNR = Field(description="The 6-character record locator, e.g. PDLFAM", pattern=r"^[A-Za-z0-9]{6}$")
 FLIGHT_ID = Field(description="A flight ID as the API writes it, e.g. WPD1132-2027-01-15")
@@ -48,8 +50,13 @@ def _caller(runtime: ToolRuntime) -> Caller:
 
 
 def _conversation(runtime: ToolRuntime) -> str:
-    """Stable for the whole conversation: the ID of its first message (LangGraph gives every
-    message an ID), so the same action asked for twice gets the same idempotency key."""
+    """Stable for the whole conversation, so the same action asked for twice gets the same
+    idempotency key. The caller's conversation ID if it gave one (chapter 6: compaction replaces the
+    first message with a summary, so its ID can change mid-conversation); otherwise the ID of the
+    first message (LangGraph gives every message an ID)."""
+    caller = getattr(runtime, "context", None)
+    if getattr(caller, "conversation_id", None):
+        return caller.conversation_id
     messages = (runtime.state or {}).get("messages") or []
     first = messages[0] if messages else None
     return str(getattr(first, "id", None) or (runtime.config or {}).get("configurable", {}).get("thread_id")
@@ -130,11 +137,11 @@ class SearchInput(BaseModel):
 def search_flights(origin: str, destination: str, after: str | None = None, min_seats: int = 1) -> dict:
     """Search flights between two airports, soonest first, with at least `min_seats` free seats.
 
-    Includes partner-airline flights (partner: true). Use WiredPanda flights first; offer a partner
-    seat only if WiredPanda has no seat within 24 hours.
+    Includes partner-airline flights: their carrier isn't WPD. Use WiredPanda flights first; offer a
+    partner seat only if WiredPanda has no seat within 24 hours.
     """
-    return api_client.get("/flights/search", origin=origin.upper(), destination=destination.upper(),
-                          after=after, min_seats=min_seats)
+    return slim_flights(api_client.get("/flights/search", origin=origin.upper(), destination=destination.upper(),
+                                       after=after, min_seats=min_seats))
 
 
 # ---------------------------------------------------------------- write tools

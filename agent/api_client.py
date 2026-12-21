@@ -42,6 +42,9 @@ class Caller:
     passenger_id: str | None = None
     passenger_name: str | None = None
     bookings: tuple[str, ...] = ()
+    # Set by the app for the whole chat session (chapter 6). The tools build idempotency keys from it,
+    # because compaction can replace the conversation's first message, and with it that message's ID.
+    conversation_id: str | None = None
 
 
 class TransientAPIError(Exception):

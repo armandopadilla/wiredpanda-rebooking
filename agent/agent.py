@@ -4,12 +4,14 @@ Chapter 3: a ReAct loop with one read tool. Chapter 5: eight tools that can chan
 retry for errors that may pass (ToolRetryMiddleware), and a caller identity the tools send to the
 API (api_client.Caller). A conversation can now span several messages: the caller keeps the
 message list and passes it back, so a passenger can confirm in their next message (bible D35).
+Chapter 6: compaction for long conversations (agent/context.py), switched on with compaction=True.
 """
 
 from langchain.agents import create_agent
 from langchain.agents.middleware import ModelRequest, ToolRetryMiddleware, dynamic_prompt
 
 from agent.api_client import Caller, TransientAPIError
+from agent.context import COMPACTION_NOTE, compaction_middleware
 from agent.prompts import SYSTEM_PROMPT, signed_in_note
 from agent.tools import TOOLS
 
@@ -23,20 +25,34 @@ def retry_middleware(initial_delay: float = 1.0) -> ToolRetryMiddleware:
                                initial_delay=initial_delay, backoff_factor=2.0, max_delay=10.0, jitter=True)
 
 
-@dynamic_prompt
-def signed_in_prompt(request: ModelRequest) -> str:
-    """The system prompt, plus who is signed in when the caller says so (bible D38)."""
-    return SYSTEM_PROMPT + signed_in_note(request.runtime.context)
+def prompt_middleware(extra: str = ""):
+    """The system prompt, plus who is signed in when the caller says so (bible D38), plus `extra`."""
+    @dynamic_prompt
+    def system_prompt(request: ModelRequest) -> str:
+        return SYSTEM_PROMPT + extra + signed_in_note(request.runtime.context)
+    return system_prompt
 
 
-def build_agent(model=None, response_format=None, tools=None, retry_delay: float = 1.0):
-    """The loop: call the model; if it asks for tools, run them and call it again."""
+signed_in_prompt = prompt_middleware()
+
+
+def build_agent(model=None, response_format=None, tools=None, retry_delay: float = 1.0,
+                compaction: bool = False, summary_model=None, **compaction_settings):
+    """The loop: call the model; if it asks for tools, run them and call it again.
+
+    compaction=True adds chapter 6's context management: old tool results cleared from what the
+    model sees, and the oldest messages summarized once the conversation is long. The summary is
+    written by `summary_model` (default: the agent's own model). `compaction_settings` go to
+    agent.context.compaction_middleware (trigger_tokens, keep_messages, clear_after_tokens)."""
     if model is None:
         from agent.model import make_model
         model = make_model()
+    middleware = [retry_middleware(retry_delay)]
+    if compaction:
+        middleware += compaction_middleware(summary_model or model, **compaction_settings)
+    middleware.append(prompt_middleware(COMPACTION_NOTE) if compaction else signed_in_prompt)
     return create_agent(model, tools=TOOLS if tools is None else tools, system_prompt=SYSTEM_PROMPT,
-                        response_format=response_format, middleware=[retry_middleware(retry_delay), signed_in_prompt],
-                        context_schema=Caller)
+                        response_format=response_format, middleware=middleware, context_schema=Caller)
 
 
 def ask(agent, question: str, max_turns: int = MAX_TURNS, history: list | None = None,

@@ -206,7 +206,7 @@
       }
     },
     "search_flights": {
-      "description": "Search flights between two airports, soonest first, with at least `min_seats` free seats.\n\n    Includes partner-airline flights (partner: true). Use WiredPanda flights first; offer a partner\n    seat only if WiredPanda has no seat within 24 hours.",
+      "description": "Search flights between two airports, soonest first, with at least `min_seats` free seats.\n\n    Includes partner-airline flights: their carrier isn't WPD. Use WiredPanda flights first; offer a\n    partner seat only if WiredPanda has no seat within 24 hours.",
       "name": "search_flights",
       "parameters": {
         "properties": {
@@ -250,5 +250,5 @@
       }
     }
   },
-  "version": "2.1"
+  "version": "2.2"
 }
