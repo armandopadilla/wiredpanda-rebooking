@@ -227,14 +227,24 @@ def test_step1_what_rides_along_shows_a_slimmer_search(api):
     assert sizes["8 tool definitions"] > sizes["one booking (get_reservation, PDLFAM)"]
 
 
-def test_step2_compaction_runs_without_a_model_bill():
-    untouched, compacted = ch06_step("step2_compaction").main()
+def test_step2_summarize_by_hand_keeps_the_newest_and_answers_from_the_summary():
+    summary = "A large pizza, half pepperoni and half olives, plus a cola, to 12 Elm Street at 7 pm."
+    model = scripted(answer(summary), answer("A large pizza, half pepperoni, half olives, and a cola."))
+    before, after, reply = ch06_step("step2_summarize_by_hand").main(model=model)
+    assert len(after) == 2 and summary in after[0].content            # one summary + the newest message
+    assert after[-1].content == before[-1].content == "Great. What's my order again?"
+    assert "12 Elm Street" in model.seen[0][0].content                  # the summarizer read the old turns
+    assert model.seen[1] == after and reply.startswith("A large pizza")  # the answer saw only the short list
+
+
+def test_step3_compaction_runs_without_a_model_bill():
+    untouched, compacted = ch06_step("step3_compaction").main()
     assert untouched == 62 and compacted < untouched
 
 
-def test_step3_shift_runs_offline_with_scripted_agents(api):
+def test_step4_shift_runs_offline_with_scripted_agents(api):
     def factory(compaction=False, **settings):
         return build_agent(scripted(*[answer(f"Asked passenger {i} first.") for i in range(2)]), retry_delay=0.0,
                            compaction=compaction, summary_model=scripted(answer("## HANDLED\nNone")), **settings)
-    results = ch06_step("step3_shift").main(passengers=2, agent_factory=factory)
+    results = ch06_step("step4_shift").main(passengers=2, agent_factory=factory)
     assert set(results) == {"off", "on"} and all(r["passengers"] == 2 for r in results.values())

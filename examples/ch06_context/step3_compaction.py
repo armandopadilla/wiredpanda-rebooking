@@ -5,7 +5,7 @@
 3. Summarizing only between turns keeps the request being worked on: it's the newest message
    when a turn starts.
 Needs nothing running.
-Run: python -m examples.ch06_context.step2_compaction
+Run: python -m examples.ch06_context.step3_compaction
 """
 
 from langchain.agents import create_agent

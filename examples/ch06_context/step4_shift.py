@@ -3,7 +3,7 @@
 The full experiment is evals/shift.py (27 passengers from the dev split). This runs the first
 `passengers` of them so you can watch the context grow, and see it shrink when compaction is on.
 Start the API first (uvicorn api.main:app), load .env (Bedrock), then:
-Run: python -m examples.ch06_context.step3_shift
+Run: python -m examples.ch06_context.step4_shift
 """
 
 from agent import api_client
