@@ -161,6 +161,12 @@ def get_passenger(passenger_id: str):
         return services.get_passenger(conn, passenger_id)
 
 
+@app.get("/passengers/{passenger_id}/bookings", tags=["read"], summary="list_passenger_bookings")
+def list_passenger_bookings(passenger_id: str):
+    with db.connect() as conn:
+        return {"bookings": services.list_passenger_bookings(conn, passenger_id)}
+
+
 @app.get("/rulebook", tags=["read"], summary="get_rulebook")
 def get_rulebook():
     return services.get_rulebook()

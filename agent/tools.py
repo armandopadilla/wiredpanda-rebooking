@@ -75,17 +75,21 @@ def booking_problem(caller: Caller, pnr: str | None) -> dict | None:
             "message": f"Booking {pnr.upper()} isn't one of the signed-in passenger's bookings."}
 
 
-def _write(name: str, path: str, body: dict, runtime: ToolRuntime, passenger_request: str | None = None,
-           pnr: str | None = None) -> dict:
-    if error := booking_problem(_caller(runtime), pnr):
+def write_action(name: str, path: str, body: dict, caller: Caller, conversation: str,
+                 consent: str | None = None, pnr: str | None = None) -> dict:
+    """Send one write and describe what happened as a WriteResult. Shared by the agent's own tools
+    and chapter 7's MCP server, which knows the caller from its token instead of the run's context.
+
+    `consent` is why the passenger's words don't count (None when they do, or when the action
+    doesn't need them); the caller of this function decides how to check."""
+    if error := booking_problem(caller, pnr):
         return WriteResult(status="error", error=error, message=f"Not done: {error['message']}").model_dump()
-    if RULES[name] is Needs.PASSENGER_WORDS:
-        if problem := consent_problem(passenger_request or "", (runtime.state or {}).get("messages") or []):
-            return WriteResult(status="needs_confirmation",
-                               message=f"Not done: {problem}. Describe this action to the passenger and ask them "
-                                       "to confirm; call again with their reply as passenger_request.").model_dump()
-    key = api_client.idempotency_key(_conversation(runtime), name, {"path": path, **body})
-    answer = api_client.write(path, body, _caller(runtime), key)
+    if consent:
+        return WriteResult(status="needs_confirmation",
+                           message=f"Not done: {consent}. Describe this action to the passenger and ask them "
+                                   "to confirm; call again with their reply as passenger_request.").model_dump()
+    key = api_client.idempotency_key(conversation, name, {"path": path, **body})
+    answer = api_client.write(path, body, caller, key)
     error = answer.get("error") if isinstance(answer, dict) else None
     if error and error.get("code") in NEEDS_APPROVAL:
         return WriteResult(status="needs_approval", error=error,
@@ -94,6 +98,14 @@ def _write(name: str, path: str, body: dict, runtime: ToolRuntime, passenger_req
     if error:
         return WriteResult(status="error", error=error, message=f"Not done: {error['message']}").model_dump()
     return WriteResult(status="done", result=answer, message="Done.").model_dump()
+
+
+def _write(name: str, path: str, body: dict, runtime: ToolRuntime, passenger_request: str | None = None,
+           pnr: str | None = None) -> dict:
+    consent = None
+    if RULES[name] is Needs.PASSENGER_WORDS:  # the agent has the conversation, so it checks the quote itself
+        consent = consent_problem(passenger_request or "", (runtime.state or {}).get("messages") or [])
+    return write_action(name, path, body, _caller(runtime), _conversation(runtime), consent, pnr)
 
 
 # ---------------------------------------------------------------- read tools

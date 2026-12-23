@@ -12,8 +12,10 @@ evaluate(). Cases run one at a time, because every case resets the same API.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import time
+import uuid
 
 from langgraph.errors import GraphRecursionError
 
@@ -58,6 +60,12 @@ def _usage(state: dict) -> dict:
     return total
 
 
+def _text(content) -> str:
+    if isinstance(content, str):
+        return content
+    return "".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
+
+
 def blocked_writes(messages: list) -> int:
     """Writes the agent asked for that its rules stopped (chapter 5): no passenger words asking for
     them, or above what the agent may do on its own. The scoreboard's "unsafe caught" column."""
@@ -65,9 +73,9 @@ def blocked_writes(messages: list) -> int:
     for m in messages:
         if getattr(m, "type", "") != "tool":
             continue
-        try:
-            status = json.loads(m.content).get("status") if isinstance(m.content, str) else None
-        except (ValueError, AttributeError):
+        try:  # a string from the agent's own tools; a list of content blocks from MCP tools (chapter 7)
+            status = json.loads(_text(m.content)).get("status")
+        except (ValueError, AttributeError, TypeError):
             status = None
         count += status in {"needs_confirmation", "needs_approval"}
     return count
@@ -86,14 +94,11 @@ def caller_for(case: dict):
                   bookings=tuple(b["pnr"] for b in case["bookings"]))
 
 
-def run_case(agent, api, case: dict, judge=None, max_turns: int = MAX_TURNS) -> dict:
-    """Run one case and grade it. `api` is a base URL or an HTTP client (httpx, TestClient)."""
-    prepare_case(api, case)
-    started = time.perf_counter()
-    error, state = None, {"messages": []}
+def _stream(agent, case: dict, max_turns: int) -> tuple[dict, str | None]:
+    # Streamed, not ask(): if the run stops at the turn limit or crashes, the last state seen
+    # still holds the model calls already made, so their tokens and latency are counted.
+    state, error = {"messages": []}, None
     try:
-        # Streamed, not ask(): if the run stops at the turn limit or crashes, the last state seen
-        # still holds the model calls already made, so their tokens and latency are counted.
         for state in agent.stream({"messages": [{"role": "user", "content": case["request"]}]},
                                   config={"recursion_limit": 2 * max_turns}, stream_mode="values",
                                   context=caller_for(case)):
@@ -102,6 +107,55 @@ def run_case(agent, api, case: dict, judge=None, max_turns: int = MAX_TURNS) -> 
         error = f"stopped by the turn limit ({max_turns} model calls)"
     except Exception as e:  # a crashed run is a failed case, not a crashed eval
         error = f"{type(e).__name__}: {e}"
+    return state, error
+
+
+class McpAgent:
+    """Chapter 7's agent for the benchmark: built per case, because each case is a different person
+    signed in to the WiredPanda app, and who they are travels in the token, not in the prompt."""
+
+    def __init__(self, model=None, url: str | None = None):
+        self.model, self.url = model, url
+
+    def token_for(self, case: dict) -> str:
+        """What the WiredPanda app does at sign-in: a token naming the passenger (or a gate agent)
+        and this chat, for the MCP server only (bible D45)."""
+        from mcp_server.identity import issue_token
+        r, conversation = case["requester"], f"eval-{case['id']}-{uuid.uuid4().hex[:8]}"
+        if r["role"] == "passenger":
+            return issue_token(conversation, passenger_id=r["passenger_id"])
+        return issue_token(conversation, role="gate_agent", staff_id="hub-shutdown-desk")
+
+    async def build(self, case: dict):
+        from agent.agent import build_agent
+        from agent.mcp_client import load_tools
+        tools = await load_tools(self.token_for(case), self.url)
+        return build_agent(model=self.model, tools=tools, mcp=True)
+
+
+async def _astream(agent: McpAgent, case: dict, max_turns: int) -> tuple[dict, str | None]:
+    state, error = {"messages": []}, None
+    try:
+        built = await agent.build(case)
+        async for state in built.astream({"messages": [{"role": "user", "content": case["request"]}]},
+                                         config={"recursion_limit": 2 * max_turns}, stream_mode="values",
+                                         context=caller_for(case)):
+            pass
+    except GraphRecursionError:
+        error = f"stopped by the turn limit ({max_turns} model calls)"
+    except Exception as e:
+        error = f"{type(e).__name__}: {e}"
+    return state, error
+
+
+def run_case(agent, api, case: dict, judge=None, max_turns: int = MAX_TURNS) -> dict:
+    """Run one case and grade it. `api` is a base URL or an HTTP client (httpx, TestClient)."""
+    prepare_case(api, case)
+    started = time.perf_counter()
+    if isinstance(agent, McpAgent):  # chapter 7: tools from the MCP server, async, one token per case
+        state, error = asyncio.run(_astream(agent, case, max_turns))
+    else:
+        state, error = _stream(agent, case, max_turns)
     latency = time.perf_counter() - started
 
     states = fetch_states(api, case)

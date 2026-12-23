@@ -5,6 +5,8 @@ retry for errors that may pass (ToolRetryMiddleware), and a caller identity the 
 API (api_client.Caller). A conversation can now span several messages: the caller keeps the
 message list and passes it back, so a passenger can confirm in their next message (bible D35).
 Chapter 6: compaction for long conversations (agent/context.py), switched on with compaction=True.
+Chapter 7: the same agent with its tools from the MCP server (mcp=True, tools from
+agent.mcp_client.load_tools); those tools are async, so run it with aask.
 """
 
 from langchain.agents import create_agent
@@ -37,7 +39,7 @@ signed_in_prompt = prompt_middleware()
 
 
 def build_agent(model=None, response_format=None, tools=None, retry_delay: float = 1.0,
-                compaction: bool = False, summary_model=None, **compaction_settings):
+                compaction: bool = False, summary_model=None, mcp: bool = False, **compaction_settings):
     """The loop: call the model; if it asks for tools, run them and call it again.
 
     compaction=True adds chapter 6's context management: old tool results cleared from what the
@@ -47,7 +49,11 @@ def build_agent(model=None, response_format=None, tools=None, retry_delay: float
     if model is None:
         from agent.model import make_model
         model = make_model()
-    middleware = [retry_middleware(retry_delay)]
+    if mcp:  # chapter 7: the tools come from the MCP server, which retries for itself
+        from agent.mcp_client import ConsentCheck
+        middleware = [ConsentCheck()]
+    else:
+        middleware = [retry_middleware(retry_delay)]
     if compaction:
         middleware += compaction_middleware(summary_model or model, **compaction_settings)
     middleware.append(prompt_middleware(COMPACTION_NOTE) if compaction else signed_in_prompt)
@@ -67,3 +73,11 @@ def ask(agent, question: str, max_turns: int = MAX_TURNS, history: list | None =
     messages = [*(history or []), {"role": "user", "content": question}]
     return agent.invoke({"messages": messages}, config={"recursion_limit": 2 * max_turns},
                         context=caller or Caller())
+
+
+async def aask(agent, question: str, max_turns: int = MAX_TURNS, history: list | None = None,
+               caller: Caller | None = None) -> dict:
+    """ask(), for an agent whose tools are async: chapter 7's MCP tools."""
+    messages = [*(history or []), {"role": "user", "content": question}]
+    return await agent.ainvoke({"messages": messages}, config={"recursion_limit": 2 * max_turns},
+                               context=caller or Caller())

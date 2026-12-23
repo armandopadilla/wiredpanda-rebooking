@@ -80,6 +80,7 @@ AWS's page on this, which has the current steps and the IAM permissions involved
 | `GET /flights/{flight_id}` | `POST /reservations/{pnr}/compensation` |
 | `GET /disruptions/{flight_id}` | `POST /reservations/{pnr}/care-vouchers` |
 | `GET /passengers/{passenger_id}` | `POST /approvals` |
+| `GET /passengers/{passenger_id}/bookings` (added in chapter 7) | |
 | `GET /rulebook` | |
 
 Every write needs three headers:

@@ -83,6 +83,20 @@ def get_passenger(conn, passenger_id: str) -> dict:
     }
 
 
+def list_passenger_bookings(conn, passenger_id: str) -> list[dict]:
+    """The bookings a passenger is on (chapter 7). The MCP server asks this on every call to learn which
+    bookings the signed-in passenger may act on, so a booking made mid-chat counts at once."""
+    get_passenger(conn, passenger_id)  # 404 for an unknown passenger, not an empty list
+    return [
+        {"pnr": r["pnr"], "status": r["status"], "booked_at": r["booked_at"]}
+        for r in conn.execute(
+            "SELECT b.pnr, b.status, b.booked_at FROM booking b "
+            "JOIN booking_passenger bp ON bp.pnr = b.pnr WHERE bp.passenger_id = ? ORDER BY b.booked_at, b.pnr",
+            (passenger_id,),
+        )
+    ]
+
+
 def get_reservation(conn, pnr: str) -> dict:
     b = conn.execute("SELECT * FROM booking WHERE pnr = ?", (pnr.upper(),)).fetchone()
     if not b:

@@ -34,6 +34,16 @@ def test_recurring_passengers_exist(client):
     assert client.get("/reservations/kdoyle").status_code == 200  # case-insensitive
 
 
+def test_passenger_bookings_list_what_they_are_on(client):
+    # Chapter 7: the MCP server asks this to learn which bookings a signed-in passenger may act on.
+    pid = client.get("/reservations/PDLFAM").json()["passengers"][0]["passenger_id"]
+    bookings = client.get(f"/passengers/{pid}/bookings").json()["bookings"]
+    assert "PDLFAM" in [b["pnr"] for b in bookings]
+    assert set(bookings[0]) == {"pnr", "status", "booked_at"}
+    r = client.get("/passengers/NOPE-000/bookings")
+    assert r.status_code == 404 and r.json()["error"]["code"] == "passenger_not_found"
+
+
 def test_unknown_reservation_uses_error_shape(client):
     r = client.get("/reservations/NOPE00")
     assert r.status_code == 404

@@ -5,6 +5,8 @@ Start the API first (uvicorn api.main:app), load .env, then:
     python -m evals.run --split dev --limit 3            # a cheap smoke test: 3 cases, 1 run each, no judge
     python -m evals.run --split test --repetitions 3 --judge --langsmith
                                                           # the first scoreboard row, recorded in LangSmith
+    python -m evals.run --mcp --split dev --limit 3      # chapter 7: the same agent, tools from the MCP server
+                                                          # (start it first: python -m mcp_server)
 
 Cases run one at a time: every case resets the same API. Results go to evals/results/<run>/:
 runs.jsonl (one line per run), summary.json and row.md (the scoreboard row, with the eval-set version,
@@ -114,6 +116,27 @@ def run_langsmith(agent, api, cases, repetitions, judge, split, client=None, cha
     return results
 
 
+def mcp_problem(url: str | None = None) -> str | None:
+    """Before any case runs: can we reach the MCP server, and does it accept our tokens? A server
+    that isn't up would otherwise fail every case and print a 0% row that says nothing about the agent."""
+    import asyncio
+
+    from agent.mcp_client import load_tools, server_url
+    from mcp_server.identity import issue_token
+    url = url or server_url()
+    try:
+        asyncio.run(load_tools(issue_token("preflight", role="gate_agent"), url))
+    except Exception as e:
+        text = str(e)
+        if "connect" in text.lower():
+            return (f"The MCP server isn't reachable at {url}. Start it first (python -m mcp_server), "
+                    "or set WIREDPANDA_MCP_URL to where it runs.")
+        return (f"The MCP server at {url} refused our token ({type(e).__name__}: {text[:120]}). The server "
+                "and this run must use the same signing key: run both from the app folder, with the same "
+                "WIREDPANDA_VAR if you set it.")
+    return None
+
+
 def main(argv=None, agent=None, api=None, judge=None, client=None) -> int:
     p = argparse.ArgumentParser(description="Run the Hub Shutdown benchmark and write a scoreboard row.")
     p.add_argument("--split", default="dev", choices=["dev", "test", "holdout"])
@@ -127,13 +150,21 @@ def main(argv=None, agent=None, api=None, judge=None, client=None) -> int:
     p.add_argument("--price-out", type=float, help="$ per 1M output tokens, from Bedrock's pricing page")
     p.add_argument("--chapter", default="3", help="the chapter whose agent this measures, for the row (default 3)")
     p.add_argument("--tag", default="ch03-react-loop", help="that chapter's git tag, for the row")
+    p.add_argument("--mcp", action="store_true",
+                   help="chapter 7: take the tools from the MCP server (python -m mcp_server), one token per case")
     args = p.parse_args(argv)
     if args.split == "holdout" and not args.holdout:
         print("The holdout split is for the end of a volume only. Pass --holdout if you mean it.", file=sys.stderr)
         return 2
 
     cases = select_cases(args.split, args.limit, args.case)
-    if agent is None:
+    if agent is None and args.mcp:
+        from evals.hub_shutdown import McpAgent
+        agent = McpAgent()
+        if problem := mcp_problem():
+            print(problem, file=sys.stderr)
+            return 2
+    elif agent is None:
         from agent.agent import build_agent
         agent = build_agent()
     if api is None:
