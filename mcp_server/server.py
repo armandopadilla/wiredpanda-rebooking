@@ -31,7 +31,7 @@ from mcp_server import identity
 # Writes are idempotent: the same call twice in one conversation does the action once.
 READ = ToolAnnotations(read_only_hint=True)
 WRITE = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True)
-REFUND = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=True)  # can't be undone
+DESTRUCTIVE = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=True)  # changes what's there
 
 RETRY_DELAYS = (1.0, 2.0)  # chapter 5's retry, now in the server: two retries, about 1 s then 2 s
 
@@ -52,8 +52,26 @@ def _retrying(call, delays=None):
             time.sleep(delay)
 
 
+def _who():
+    """The caller and conversation, or why we can't tell, as data. The lookup asks the API (the
+    passenger's bookings), so it gets the same retries as a tool's own calls, and a failure comes
+    back as an error the model can read, like every other WiredPanda error."""
+    try:
+        found = _retrying(identity.current_caller)
+    except PermissionError as e:   # the token names no one the airline knows
+        return None, None, {"code": "caller_unknown", "message": str(e), "retryable": False}
+    except RuntimeError as e:      # the API answered the lookup with an error
+        return None, None, {"code": "caller_lookup_failed", "message": str(e), "retryable": False}
+    if isinstance(found, dict):    # retries ran out: {"error": {...}}
+        return None, None, found["error"]
+    caller, conversation = found
+    return caller, conversation, None
+
+
 def _write(name: str, path: str, body: dict, passenger_request: str | None = None, pnr: str | None = None) -> dict:
-    caller, conversation = identity.current_caller()
+    caller, conversation, error = _who()
+    if error:
+        return agent_tools.WriteResult(status="error", error=error, message=f"Not done: {error['message']}").model_dump()
     if not conversation:
         return agent_tools.WriteResult(
             status="error", message="Not done: this chat has no conversation ID, so a retry could repeat the write.",
@@ -74,21 +92,23 @@ def build_server(verifier=None, name: str = "wiredpanda") -> FastMCP:
 
     @mcp.tool(description=T.get_reservation.description, annotations=READ)
     def get_reservation(pnr: _field(T.ReservationInput, "pnr")) -> dict:
-        caller, _ = identity.current_caller()
-        if error := T.booking_problem(caller, pnr):
+        caller, _, error = _who()
+        if error or (error := T.booking_problem(caller, pnr)):
             return {"error": error}
         return _retrying(lambda: api_client.get(f"/reservations/{pnr.upper()}"))
 
     @mcp.tool(description=T.get_disruption.description, annotations=READ)
     def get_disruption(flight_id: _field(T.DisruptionInput, "flight_id")) -> dict:
-        identity.current_caller()
+        if error := _who()[2]:
+            return {"error": error}
         return _retrying(lambda: api_client.get(f"/disruptions/{flight_id}"))
 
     @mcp.tool(description=T.search_flights.description, annotations=READ)
     def search_flights(origin: _field(T.SearchInput, "origin"), destination: _field(T.SearchInput, "destination"),
                        after: _field(T.SearchInput, "after") = None,
                        min_seats: _field(T.SearchInput, "min_seats") = 1) -> dict:
-        identity.current_caller()
+        if error := _who()[2]:
+            return {"error": error}
         return slim_flights(_retrying(lambda: api_client.get(
             "/flights/search", origin=origin.upper(), destination=destination.upper(), after=after,
             min_seats=min_seats)))
@@ -96,14 +116,14 @@ def build_server(verifier=None, name: str = "wiredpanda") -> FastMCP:
     # ------------------------------------------------------------ write tools
 
 
-    @mcp.tool(description=T.rebook_passenger.description, annotations=WRITE)
+    @mcp.tool(description=T.rebook_passenger.description, annotations=DESTRUCTIVE)
     def rebook_passenger(pnr: _field(T.RebookInput, "pnr"), from_flight_id: _field(T.RebookInput, "from_flight_id"),
                          to_flight_id: _field(T.RebookInput, "to_flight_id"),
                          passenger_request: _field(T.RebookInput, "passenger_request")) -> dict:
         return _write("rebook_passenger", f"/reservations/{pnr.upper()}/rebook",
                       {"from_flight_id": from_flight_id, "to_flight_id": to_flight_id}, passenger_request, pnr)
 
-    @mcp.tool(description=T.issue_refund.description, annotations=REFUND)
+    @mcp.tool(description=T.issue_refund.description, annotations=DESTRUCTIVE)
     def issue_refund(pnr: _field(T.RefundInput, "pnr"), reason: _field(T.RefundInput, "reason"),
                      passenger_request: _field(T.RefundInput, "passenger_request")) -> dict:
         return _write("issue_refund", f"/reservations/{pnr.upper()}/refunds", {"reason": reason},

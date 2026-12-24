@@ -269,3 +269,76 @@ def test_an_api_without_the_bookings_endpoint_is_not_blamed_on_the_passenger(mon
     monkeypatch.setattr(api_client, "get", lambda path, **kw: {"error": {"code": "passenger_not_found", "message": "x"}})
     with pytest.raises(PermissionError, match="isn't known"):
         identity.current_caller()
+
+
+def test_client_and_server_agree_on_the_2026_07_28_protocol(api, url):
+    async def go():
+        async with Client(url, auth=token(passenger_of(api, "PSHAH2"))) as c:
+            return c.protocol_version
+    assert asyncio.run(go()) == "2026-07-28"
+
+
+def test_annotations_reach_the_client_in_the_specs_camelcase(api, url):
+    # In Python the SDK names them read_only_hint and so on; what a client receives is camelCase.
+    async def go():
+        async with Client(url, auth=token(passenger_of(api, "PSHAH2"))) as c:
+            return {t.name: t.model_dump(by_alias=True, exclude_none=True)["annotations"] for t in await c.list_tools()}
+    hints = asyncio.run(go())
+    assert hints["get_reservation"] == {"readOnlyHint": True}
+    assert hints["issue_refund"] == {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": True}
+    assert hints["rebook_passenger"] == hints["issue_refund"]  # a rebooking replaces the flight: destructive too
+    assert hints["issue_compensation"]["destructiveHint"] is False  # vouchers only add
+
+
+def test_step1_hello_server_answers_from_its_board():
+    from examples.ch07_mcp import step1_hello_server as step1
+    tool = asyncio.run(step1.mcp.list_tools())[0]
+    assert tool.name == "get_flight_status"
+    assert asyncio.run(step1.mcp.call_tool("get_flight_status", {"flight": "wpd 303"})).structured_content == {"result": "cancelled"}
+
+
+def test_a_failed_caller_lookup_is_retried_then_comes_back_as_data(api, url, monkeypatch):
+    # Draft 7 review: the lookup of who is calling ran outside the retries, so a 429 or 503 there
+    # escaped as an exception instead of the error data the model reads everywhere else.
+    monkeypatch.setattr(mcp_server, "RETRY_DELAYS", (0, 0))
+    real, attempts = identity.current_caller, []
+
+    def flaky():
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise api_client.TransientAPIError({"code": "rate_limited", "message": "slow down", "retryable": True})
+        return real()
+
+    monkeypatch.setattr(identity, "current_caller", flaky)
+    me = token(passenger_of(api, "PSHAH2"))
+    is_error, answer = call(url, me, "get_reservation", {"pnr": "PSHAH2"})
+    assert not is_error and answer["pnr"] == "PSHAH2" and len(attempts) == 2  # retried, then answered
+
+    def down():
+        raise api_client.TransientAPIError({"code": "api_unreachable", "message": "down", "retryable": True})
+
+    monkeypatch.setattr(identity, "current_caller", down)
+    is_error, answer = call(url, me, "get_disruption", {"flight_id": "WPD1042-2027-01-15"})
+    assert not is_error and answer["error"]["code"] == "api_unreachable"  # data, not an exception
+
+    def lookup_broken():
+        raise RuntimeError("couldn't look up the signed-in passenger's bookings: http_error: Not Found")
+
+    monkeypatch.setattr(identity, "current_caller", lookup_broken)
+    is_error, answer = call(url, me, "rebook_passenger", rebook_args(api))
+    assert not is_error and answer["status"] == "error" and answer["error"]["code"] == "caller_lookup_failed"
+
+
+def test_python_m_mcp_server_serves_http_on_the_configured_port(monkeypatch):
+    # mcp_server/__main__.py: what `python -m mcp_server` runs.
+    import mcp_server.__main__ as entry
+    ran = {}
+
+    class Fake:
+        def run(self, **kw):
+            ran.update(kw)
+
+    monkeypatch.setattr(entry, "build_server", lambda: Fake())
+    monkeypatch.setenv("WIREDPANDA_MCP_PORT", "8123")
+    entry.main()
+    assert ran == {"transport": "http", "host": "127.0.0.1", "port": 8123}
